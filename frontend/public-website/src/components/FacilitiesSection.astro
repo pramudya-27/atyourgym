@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import { FACILITIES } from '../data/site';
+import SectionHeading from './SectionHeading.astro';
+import { t, type TranslationKey } from '../i18n/utils';
+
+const facKeys: Array<{
+  cat: TranslationKey;
+  title: TranslationKey;
+  desc: TranslationKey;
+  h1: TranslationKey;
+  h2: TranslationKey;
+}> = [
+  { cat: 'fac.item1Cat', title: 'fac.item1Title', desc: 'fac.item1Desc', h1: 'fac.item1H1', h2: 'fac.item1H2' },
+  { cat: 'fac.item2Cat', title: 'fac.item2Title', desc: 'fac.item2Desc', h1: 'fac.item2H1', h2: 'fac.item2H2' },
+  { cat: 'fac.item3Cat', title: 'fac.item3Title', desc: 'fac.item3Desc', h1: 'fac.item3H1', h2: 'fac.item3H2' },
+  { cat: 'fac.item4Cat', title: 'fac.item4Title', desc: 'fac.item4Desc', h1: 'fac.item4H1', h2: 'fac.item4H2' },
+];
+---
+
+<section id="facilities" class="section-light relative scroll-mt-20 overflow-hidden border-t border-[#D9DED9] bg-[#FFFFFF] py-20 text-[#171B18] md:py-24 lg:py-28">
+  <div class="relative mx-auto max-w-[1360px] px-5 md:px-8 lg:px-10">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end" data-reveal>
+      <SectionHeading
+        eyebrow={t('fac.eyebrow', 'id')}
+        eyebrowKey="fac.eyebrow"
+        title="TRAINING ZONES BUILT FOR REAL WORK."
+        titleHtmlKey="fac.titleHtml"
+        description={t('fac.desc', 'id')}
+        descKey="fac.desc"
+        theme="light"
+      />
+      <a href="#free-trial" class="btn-secondary-light shrink-0" data-i18n="fac.cta">
+        {t('fac.cta', 'id')}
+      </a>
+    </div>
+
+    <!-- Editorial photographic bento grid popping crisply off white canvas -->
+    <div class="mt-14 grid gap-5 md:grid-cols-12">
+      {FACILITIES.map((item, idx) => {
+        const keys = facKeys[idx];
+        const spanClass =
+          idx === 0
+            ? 'md:col-span-7 min-h-[360px] lg:min-h-[420px]'
+            : idx === 1
+              ? 'md:col-span-5 min-h-[360px] lg:min-h-[420px]'
+              : idx === 2
+                ? 'md:col-span-5 min-h-[350px] lg:min-h-[400px]'
+                : 'md:col-span-7 min-h-[350px] lg:min-h-[400px]';
+
+        return (
+          <article
+            data-reveal
+            data-reveal-delay={String((idx % 2) * 90)}
+            class:list={[
+              'card-interactive-light group relative flex flex-col justify-end overflow-hidden rounded border border-[#D9DED9] bg-[#141714]',
+              spanClass,
+            ]}
+          >
+            <Image
+              src={MEDIA[item.imageKey]}
+              alt={item.title}
+              class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              widths={[560, 880, 1200]}
+              sizes={idx === 0 || idx === 3 ? '(max-width: 768px) 100vw, 58vw' : '(max-width: 768px) 100vw, 42vw'}
+            />
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-[#141714]/92 via-[#141714]/52 to-transparent"
+              aria-hidden="true"
+            ></div>
+
+            <div class="relative z-10 p-6 sm:p-8">
+              <span class="font-mono-label text-[11px] tracking-[0.14em] text-[#B8E65A] uppercase">
+                0{idx + 1} &middot; <span data-i18n={keys?.cat}>{keys ? t(keys.cat, 'id') : item.category}</span>
+              </span>
+              <h3 class="font-display mt-2 text-3xl leading-none font-bold text-[#F4F5F2] uppercase sm:text-4xl" data-i18n={keys?.title}>
+                {keys ? t(keys.title, 'id') : item.title}
+              </h3>
+              <p class="mt-2.5 max-w-lg text-sm leading-relaxed text-[#E3E8E4]" data-i18n={keys?.desc}>
+                {keys ? t(keys.desc, 'id') : item.description}
+              </p>
+              <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono-label text-[11px] text-[#C6CEC8]">
+                <li class="flex items-center gap-1.5">
+                  <span class="h-1 w-1 rounded-full bg-[#B8E65A]" aria-hidden="true"></span>
+                  <span data-i18n={keys?.h1}>{keys ? t(keys.h1, 'id') : item.highlights[0]}</span>
+                </li>
+                <li class="flex items-center gap-1.5">
+                  <span class="h-1 w-1 rounded-full bg-[#B8E65A]" aria-hidden="true"></span>
+                  <span data-i18n={keys?.h2}>{keys ? t(keys.h2, 'id') : item.highlights[1]}</span>
+                </li>
+              </ul>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <!-- Clean editorial hairline strip (no heavy nested dark box) -->
+    <div
+      data-reveal
+      class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-b border-[#D9DED9] py-6 sm:flex-row sm:items-center"
+    >
+      <div>
+        <h3 class="text-base font-semibold text-[#171B18]" data-i18n="fac.routineTitle">{t('fac.routineTitle', 'id')}</h3>
+        <p class="mt-1 text-sm text-[#656D67]" data-i18n="fac.routineDesc">
+          {t('fac.routineDesc', 'id')}
+        </p>
+      </div>
+      <a href="#free-trial" class="inline-flex shrink-0 items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#16A36A] uppercase transition-colors hover:text-[#171B18]">
+        <span data-i18n="fac.routineCta">{t('fac.routineCta', 'id')}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>

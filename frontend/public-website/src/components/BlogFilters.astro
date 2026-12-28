@@ -1,0 +1,62 @@
+---
+import { HIGHLIGHT_TYPES } from '../data/site';
+import { t, type TranslationKey } from '../i18n/utils';
+
+const typeKeyMap: Record<string, TranslationKey> = {
+  Article: 'blog.type.Article',
+  Event: 'blog.type.Event',
+  News: 'blog.type.News',
+  Community: 'blog.type.Community',
+  Challenge: 'blog.type.Challenge',
+};
+---
+
+<div class="flex flex-col gap-5 border-b border-[#D9DED9] pb-8 lg:flex-row lg:items-center lg:justify-between">
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Filter highlights by type">
+    <button
+      type="button"
+      data-type-btn="All"
+      aria-pressed="true"
+      data-i18n="blog.filterAll"
+      class="type-btn cursor-pointer rounded-full border border-[#16A36A] bg-[#16A36A] px-4 py-2 text-xs font-bold tracking-[0.06em] text-[#141714] uppercase transition-colors"
+    >
+      {t('blog.filterAll', 'id')}
+    </button>
+    {HIGHLIGHT_TYPES.map((type) => {
+      const key = typeKeyMap[type];
+      return (
+        <button
+          type="button"
+          data-type-btn={type}
+          aria-pressed="false"
+          data-i18n={key}
+          class="type-btn cursor-pointer rounded-full border border-[#D9DED9] bg-[#F2F3F0] px-4 py-2 text-xs font-semibold tracking-[0.06em] text-[#2E3530] uppercase transition-colors hover:border-[#16A36A] hover:text-[#16A36A]"
+        >
+          {key ? t(key, 'id') : type}
+        </button>
+      );
+    })}
+  </div>
+
+  <div class="relative w-full lg:w-80">
+    <label for="blog-search" class="sr-only" data-i18n="blog.searchPlaceholder">{t('blog.searchPlaceholder', 'id')}</label>
+    <svg
+      class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#656D67]"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" stroke-linecap="square" />
+    </svg>
+    <input
+      id="blog-search"
+      type="search"
+      placeholder={t('blog.searchPlaceholder', 'id')}
+      data-i18n-placeholder="blog.searchPlaceholder"
+      class="form-field-light py-2.5 pl-10 text-sm"
+    />
+  </div>
+</div>

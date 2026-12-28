@@ -1,0 +1,122 @@
+---
+interface Props {
+  variant?: 'dropdown' | 'segmented';
+}
+
+const { variant = 'dropdown' } = Astro.props;
+---
+
+{variant === 'dropdown' ? (
+  <div class="relative" data-lang-switcher>
+    <button
+      type="button"
+      data-lang-toggle
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-label="Pilih bahasa"
+      data-i18n-aria-label="lang.label"
+      class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-sm border border-[#3D4A41] bg-[#1C211D]/90 px-2.5 text-xs font-semibold tracking-[0.06em] text-[#F4F5F2] uppercase transition-colors hover:border-[#24C77A]"
+    >
+      <!-- Active flag (toggled by JS; defaults to ID) -->
+      <span data-lang-active-flag="id" class="inline-flex h-3 w-[18px] overflow-hidden rounded-[2px] ring-1 ring-white/15">
+        <svg viewBox="0 0 18 12" class="h-full w-full" aria-hidden="true">
+          <rect width="18" height="6" fill="#CE1126" />
+          <rect y="6" width="18" height="6" fill="#FFFFFF" />
+        </svg>
+      </span>
+      <span data-lang-active-flag="en" class="hidden h-3 w-[18px] overflow-hidden rounded-[2px] ring-1 ring-white/15">
+        <svg viewBox="0 0 18 12" class="h-full w-full" aria-hidden="true">
+          <rect width="18" height="12" fill="#012169" />
+          <path d="M0 0l18 12M18 0L0 12" stroke="#FFFFFF" stroke-width="2.2" />
+          <path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1" />
+          <path d="M9 0v12M0 6h18" stroke="#FFFFFF" stroke-width="3.6" />
+          <path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2" />
+        </svg>
+      </span>
+      <span data-lang-active-code>ID</span>
+      <svg class="h-3 w-3 text-[#A0A8A2]" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M3 4.5l3 3 3-3" stroke-linecap="square" />
+      </svg>
+    </button>
+
+    <div
+      data-lang-menu
+      role="listbox"
+      aria-label="Pilih bahasa"
+      data-i18n-aria-label="lang.label"
+      class="absolute top-full right-0 mt-2 hidden w-36 overflow-hidden rounded-sm border border-[#27332B] bg-[#141714] py-1 shadow-xl shadow-black/50"
+    >
+      <button
+        type="button"
+        role="option"
+        aria-selected="true"
+        data-set-lang="id"
+        class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-[#F4F5F2] transition-colors hover:bg-[#1C211D]"
+      >
+        <span class="inline-flex h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px] ring-1 ring-white/15">
+          <svg viewBox="0 0 18 12" class="h-full w-full" aria-hidden="true">
+            <rect width="18" height="6" fill="#CE1126" />
+            <rect y="6" width="18" height="6" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span>Indonesia</span>
+        <span data-lang-check="id" class="ml-auto h-1.5 w-1.5 rounded-full bg-[#24C77A]"></span>
+      </button>
+
+      <button
+        type="button"
+        role="option"
+        aria-selected="false"
+        data-set-lang="en"
+        class="flex w-full cursor-pointer items-center gap-2.5 px-3 py-2 text-left text-xs font-medium text-[#A0A8A2] transition-colors hover:bg-[#1C211D] hover:text-[#F4F5F2]"
+      >
+        <span class="inline-flex h-3 w-[18px] shrink-0 overflow-hidden rounded-[2px] ring-1 ring-white/15">
+          <svg viewBox="0 0 18 12" class="h-full w-full" aria-hidden="true">
+            <rect width="18" height="12" fill="#012169" />
+            <path d="M0 0l18 12M18 0L0 12" stroke="#FFFFFF" stroke-width="2.2" />
+            <path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1" />
+            <path d="M9 0v12M0 6h18" stroke="#FFFFFF" stroke-width="3.6" />
+            <path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2" />
+          </svg>
+        </span>
+        <span>English</span>
+        <span data-lang-check="en" class="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#24C77A]"></span>
+      </button>
+    </div>
+  </div>
+) : (
+  <div class="flex items-center gap-2" role="group" aria-label="Pilih bahasa" data-i18n-aria-label="lang.label">
+    <button
+      type="button"
+      data-set-lang="id"
+      aria-pressed="true"
+      class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#24C77A] bg-[#16A36A]/15 py-2.5 text-xs font-bold tracking-[0.08em] text-[#F4F5F2] uppercase transition-colors"
+    >
+      <span class="inline-flex h-3 w-[18px] overflow-hidden rounded-[2px] ring-1 ring-white/15">
+        <svg viewBox="0 0 18 12" class="h-full w-full" aria-hidden="true">
+          <rect width="18" height="6" fill="#CE1126" />
+          <rect y="6" width="18" height="6" fill="#FFFFFF" />
+        </svg>
+      </span>
+      <span>ID</span>
+    </button>
+
+    <button
+      type="button"
+      data-set-lang="en"
+      aria-pressed="false"
+      class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm border border-[#3D4A41] bg-[#1C211D] py-2.5 text-xs font-semibold tracking-[0.08em] text-[#A0A8A2] uppercase transition-colors"
+    >
+      <span class="inline-flex h-3 w-[18px] overflow-hidden rounded-[2px] ring-1 ring-white/15">
+        <svg viewBox="0 0 18 12" class="h-full w-full" aria-hidden="true">
+          <rect width="18" height="12" fill="#012169" />
+          <path d="M0 0l18 12M18 0L0 12" stroke="#FFFFFF" stroke-width="2.2" />
+          <path d="M0 0l18 12M18 0L0 12" stroke="#C8102E" stroke-width="1" />
+          <path d="M9 0v12M0 6h18" stroke="#FFFFFF" stroke-width="3.6" />
+          <path d="M9 0v12M0 6h18" stroke="#C8102E" stroke-width="2" />
+        </svg>
+      </span>
+      <span>EN</span>
+    </button>
+  </div>
+)}

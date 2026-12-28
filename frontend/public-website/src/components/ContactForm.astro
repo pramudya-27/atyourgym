@@ -1,0 +1,274 @@
+---
+import { CONTACT_SUBJECT_OPTIONS } from '../data/site';
+import { t, type TranslationKey } from '../i18n/utils';
+
+const subjKeyMap: Record<string, TranslationKey> = {
+  'General Inquiry': 'ct.subjGeneral',
+  'Facilities Information': 'ct.subjFacilities',
+  'Classes Information': 'ct.subjClasses',
+  'Location Information': 'ct.subjLocations',
+  Partnership: 'ct.subjPartnership',
+  Other: 'ct.subjOther',
+};
+---
+
+<div class="rounded border border-[#D9DED9] bg-[#F2F3F0] p-6 sm:p-8 lg:p-10">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#D9DED9] pb-5">
+    <div>
+      <p class="eyebrow-label-light" data-i18n="ct.formEyebrow">{t('ct.formEyebrow', 'id')}</p>
+      <h3 class="font-display mt-1 text-2xl font-bold text-[#171B18] uppercase sm:text-3xl" data-i18n="ct.formTitle">
+        {t('ct.formTitle', 'id')}
+      </h3>
+    </div>
+    <span class="demo-badge-light" data-i18n="ct.formBadge">{t('ct.formBadge', 'id')}</span>
+  </div>
+
+  <div
+    id="ct-error-banner"
+    class="mb-6 hidden rounded-sm border border-[#171B18]/25 bg-[#171B18] p-4 text-sm text-[#F4F5F2]"
+    role="alert"
+    data-i18n="ct.errBanner"
+  >
+    {t('ct.errBanner', 'id')}
+  </div>
+
+  <div id="ct-success-panel" class="hidden py-4" role="status" aria-live="polite">
+    <div class="inline-flex h-12 w-12 items-center justify-center rounded-sm bg-[#16A36A]/15 text-[#16A36A] ring-1 ring-[#16A36A]/35">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M5 13l4 4L19 7" stroke-linecap="square" />
+      </svg>
+    </div>
+    <h4 class="font-display mt-5 text-3xl font-bold text-[#171B18] uppercase" data-i18n="ct.successTitle">
+      {t('ct.successTitle', 'id')}
+    </h4>
+    <p class="mt-3 max-w-md text-sm leading-relaxed text-[#656D67]">
+      <span data-i18n="ct.successDescPrefix">{t('ct.successDescPrefix', 'id')}</span>{' '}
+      <span id="ct-summary-name" class="font-semibold text-[#171B18]"></span><span data-i18n="ct.successDescSuffix">{t('ct.successDescSuffix', 'id')}</span>
+    </p>
+    <dl class="mt-6 space-y-2.5 border-y border-[#D9DED9] py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2">
+        <dt class="text-[#656D67]" data-i18n="ct.summaryEmail">{t('ct.summaryEmail', 'id')}</dt>
+        <dd id="ct-summary-email" class="font-medium break-all text-[#171B18]"></dd>
+      </div>
+      <div id="ct-summary-wa-row" class="hidden flex-wrap justify-between gap-2">
+        <dt class="text-[#656D67]" data-i18n="ct.summaryWa">{t('ct.summaryWa', 'id')}</dt>
+        <dd id="ct-summary-wa" class="font-mono-label text-[#171B18]"></dd>
+      </div>
+      <div class="flex flex-wrap justify-between gap-2">
+        <dt class="text-[#656D67]" data-i18n="ct.summarySubject">{t('ct.summarySubject', 'id')}</dt>
+        <dd id="ct-summary-subject" class="font-semibold text-[#16A36A]"></dd>
+      </div>
+    </dl>
+    <button type="button" id="ct-reset-btn" class="btn-secondary-light mt-6 cursor-pointer" data-i18n="ct.resetBtn">
+      {t('ct.resetBtn', 'id')}
+    </button>
+  </div>
+
+  <form id="contact-form" class="space-y-5" novalidate>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="ct-name" class="font-mono-label mb-2 block text-[11px] tracking-[0.12em] text-[#2E3530] uppercase">
+          <span data-i18n="ct.nameLabel">{t('ct.nameLabel', 'id')}</span> <span class="text-[#16A36A]">*</span>
+        </label>
+        <input
+          id="ct-name"
+          type="text"
+          autocomplete="name"
+          placeholder={t('ct.namePlaceholder', 'id')}
+          data-i18n-placeholder="ct.namePlaceholder"
+          class="form-field-light"
+        />
+        <p id="ct-name-error" class="mt-1.5 hidden text-xs font-medium text-[#171B18] underline decoration-[#16A36A] decoration-2 underline-offset-2"></p>
+      </div>
+      <div>
+        <label for="ct-email" class="font-mono-label mb-2 block text-[11px] tracking-[0.12em] text-[#2E3530] uppercase">
+          <span data-i18n="ct.emailLabel">{t('ct.emailLabel', 'id')}</span> <span class="text-[#16A36A]">*</span>
+        </label>
+        <input
+          id="ct-email"
+          type="email"
+          autocomplete="email"
+          placeholder={t('ct.emailPlaceholder', 'id')}
+          data-i18n-placeholder="ct.emailPlaceholder"
+          class="form-field-light"
+        />
+        <p id="ct-email-error" class="mt-1.5 hidden text-xs font-medium text-[#171B18] underline decoration-[#16A36A] decoration-2 underline-offset-2"></p>
+      </div>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div>
+        <label for="ct-whatsapp" class="font-mono-label mb-2 block text-[11px] tracking-[0.12em] text-[#2E3530] uppercase">
+          <span data-i18n="ct.waLabel">{t('ct.waLabel', 'id')}</span>{' '}
+          <span class="normal-case tracking-normal text-[#656D67]" data-i18n="ct.optional">{t('ct.optional', 'id')}</span>
+        </label>
+        <input
+          id="ct-whatsapp"
+          type="tel"
+          inputmode="tel"
+          placeholder={t('ct.waPlaceholder', 'id')}
+          data-i18n-placeholder="ct.waPlaceholder"
+          class="form-field-light"
+        />
+        <p id="ct-whatsapp-error" class="mt-1.5 hidden text-xs font-medium text-[#171B18] underline decoration-[#16A36A] decoration-2 underline-offset-2"></p>
+      </div>
+      <div>
+        <label for="ct-subject" class="font-mono-label mb-2 block text-[11px] tracking-[0.12em] text-[#2E3530] uppercase">
+          <span data-i18n="ct.subjectLabel">{t('ct.subjectLabel', 'id')}</span> <span class="text-[#16A36A]">*</span>
+        </label>
+        <select id="ct-subject" class="form-field-light">
+          <option value="" class="bg-[#FFFFFF] text-[#656D67]" data-i18n="ct.subjectDefault">
+            {t('ct.subjectDefault', 'id')}
+          </option>
+          {CONTACT_SUBJECT_OPTIONS.map((subj) => {
+            const key = subjKeyMap[subj];
+            return (
+              <option value={subj} class="bg-[#FFFFFF] text-[#171B18]" data-i18n={key}>
+                {key ? t(key, 'id') : subj}
+              </option>
+            );
+          })}
+        </select>
+        <p id="ct-subject-error" class="mt-1.5 hidden text-xs font-medium text-[#171B18] underline decoration-[#16A36A] decoration-2 underline-offset-2"></p>
+      </div>
+    </div>
+
+    <div>
+      <label for="ct-message" class="font-mono-label mb-2 block text-[11px] tracking-[0.12em] text-[#2E3530] uppercase">
+        <span data-i18n="ct.msgLabel">{t('ct.msgLabel', 'id')}</span> <span class="text-[#16A36A]">*</span>
+      </label>
+      <textarea
+        id="ct-message"
+        rows="4"
+        placeholder={t('ct.msgPlaceholder', 'id')}
+        data-i18n-placeholder="ct.msgPlaceholder"
+        class="form-field-light resize-y"
+      ></textarea>
+      <p id="ct-message-error" class="mt-1.5 hidden text-xs font-medium text-[#171B18] underline decoration-[#16A36A] decoration-2 underline-offset-2"></p>
+    </div>
+
+    <div class="flex items-center gap-2.5 rounded-sm border border-[#D9DED9] bg-[#FFFFFF] px-3.5 py-2.5">
+      <input id="ct-simulate-error" type="checkbox" class="h-4 w-4 accent-[#16A36A]" />
+      <label for="ct-simulate-error" class="text-xs text-[#656D67]" data-i18n="ct.simError">
+        {t('ct.simError', 'id')}
+      </label>
+    </div>
+
+    <button id="ct-submit-btn" type="submit" class="btn-primary w-full cursor-pointer py-3.5">
+      <span id="ct-submit-label" data-i18n="ct.submit">{t('ct.submit', 'id')}</span>
+    </button>
+  </form>
+</div>
+
+<script is:inline define:vars={{ subjKeyMap }}>
+  (() => {
+    const form = document.getElementById('contact-form');
+    const nameInput = document.getElementById('ct-name');
+    const emailInput = document.getElementById('ct-email');
+    const waInput = document.getElementById('ct-whatsapp');
+    const subjectInput = document.getElementById('ct-subject');
+    const msgInput = document.getElementById('ct-message');
+    const simError = document.getElementById('ct-simulate-error');
+    const errorBanner = document.getElementById('ct-error-banner');
+    const successPanel = document.getElementById('ct-success-panel');
+    const submitBtn = document.getElementById('ct-submit-btn');
+    const submitLabel = document.getElementById('ct-submit-label');
+    const resetBtn = document.getElementById('ct-reset-btn');
+
+    const tr = (key) => (typeof window.__aygT === 'function' ? window.__aygT(key) : key);
+    const activeErrKeys = {};
+    let lastSubject = '';
+
+    const renderErr = (id, key) => {
+      const el = document.getElementById(`${id}-error`);
+      const field = document.getElementById(id);
+      if (!el || !field) return;
+      if (key) {
+        activeErrKeys[id] = key;
+        el.textContent = tr(key);
+        el.classList.remove('hidden');
+        field.classList.add('form-field-error');
+      } else {
+        delete activeErrKeys[id];
+        el.textContent = '';
+        el.classList.add('hidden');
+        field.classList.remove('form-field-error');
+      }
+    };
+
+    const refreshSummarySubject = () => {
+      const el = document.getElementById('ct-summary-subject');
+      if (!el || !lastSubject) return;
+      const key = subjKeyMap[lastSubject];
+      el.textContent = key ? tr(key) : lastSubject;
+    };
+
+    window.addEventListener('ayg:langchange', () => {
+      Object.entries(activeErrKeys).forEach(([id, key]) => {
+        const el = document.getElementById(`${id}-error`);
+        if (el) el.textContent = tr(key);
+      });
+      if (submitBtn?.disabled && submitLabel) {
+        submitLabel.textContent = tr('ct.sending');
+      }
+      refreshSummarySubject();
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorBanner?.classList.add('hidden');
+      let valid = true;
+
+      const nameVal = (nameInput?.value || '').trim();
+      const emailVal = (emailInput?.value || '').trim();
+      const waVal = (waInput?.value || '').trim();
+      const subjectVal = (subjectInput?.value || '').trim();
+      const msgVal = (msgInput?.value || '').trim();
+
+      if (nameVal.length < 2) { renderErr('ct-name', 'ct.errName'); valid = false; } else renderErr('ct-name', '');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) { renderErr('ct-email', 'ct.errEmail'); valid = false; } else renderErr('ct-email', '');
+      if (waVal) {
+        const digits = waVal.replace(/\D/g, '');
+        if (digits.length < 9 || digits.length > 15) { renderErr('ct-whatsapp', 'ct.errWa'); valid = false; } else renderErr('ct-whatsapp', '');
+      } else renderErr('ct-whatsapp', '');
+      if (!subjectVal) { renderErr('ct-subject', 'ct.errSubject'); valid = false; } else renderErr('ct-subject', '');
+      if (msgVal.length < 10) { renderErr('ct-message', 'ct.errMsg'); valid = false; } else renderErr('ct-message', '');
+
+      if (!valid) return;
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = tr('ct.sending');
+
+      window.setTimeout(() => {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = tr('ct.submit');
+        if (simError?.checked) { errorBanner?.classList.remove('hidden'); return; }
+
+        lastSubject = subjectVal;
+        document.getElementById('ct-summary-name').textContent = nameVal;
+        document.getElementById('ct-summary-email').textContent = emailVal;
+        refreshSummarySubject();
+        const waRow = document.getElementById('ct-summary-wa-row');
+        if (waVal) {
+          document.getElementById('ct-summary-wa').textContent = waVal;
+          waRow?.classList.remove('hidden');
+          waRow?.classList.add('flex');
+        } else {
+          waRow?.classList.add('hidden');
+          waRow?.classList.remove('flex');
+        }
+        form.classList.add('hidden');
+        successPanel?.classList.remove('hidden');
+      }, 550);
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      form?.reset();
+      lastSubject = '';
+      Object.keys(activeErrKeys).forEach((id) => renderErr(id, ''));
+      errorBanner?.classList.add('hidden');
+      successPanel?.classList.add('hidden');
+      form?.classList.remove('hidden');
+    });
+  })();
+</script>

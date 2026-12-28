@@ -1,0 +1,29 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<a href="/#home" class="group inline-flex items-center gap-3 focus-visible:outline-none" aria-label="AT YOUR GYM Home">
+  <span class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-[#16A36A] text-[#141714] transition-colors duration-180 group-hover:bg-[#24C77A]">
+    <svg viewBox="0 0 28 28" class="h-5 w-5" fill="none" aria-hidden="true">
+      <path d="M5 14h18" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" />
+      <rect x="6.5" y="7.5" width="3.5" height="13" fill="currentColor" />
+      <rect x="18" y="7.5" width="3.5" height="13" fill="currentColor" />
+      <rect x="3" y="10" width="2.2" height="8" fill="currentColor" />
+      <rect x="22.8" y="10" width="2.2" height="8" fill="currentColor" />
+    </svg>
+  </span>
+  {!compact && (
+    <span class="flex flex-col leading-none">
+      <span class="font-display text-xl font-bold tracking-[0.06em] text-[#F4F5F2] uppercase">
+        AT YOUR <span class="text-[#24C77A]">GYM</span>
+      </span>
+      <span class="mt-0.5 text-[10px] font-medium tracking-[0.2em] text-[#7E8982] uppercase">
+        Strength &amp; Fitness
+      </span>
+    </span>
+  )}
+</a>

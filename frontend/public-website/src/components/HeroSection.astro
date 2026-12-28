@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import PrimaryButton from './PrimaryButton.astro';
+import { t } from '../i18n/utils';
+---
+
+<section
+  id="home"
+  class="relative flex min-h-[92vh] scroll-mt-20 items-center overflow-hidden bg-[#141714] pt-24 pb-16 lg:pt-28"
+>
+  <!-- Full-bleed authentic Stitch hero athlete photograph -->
+  <Image
+    src={MEDIA.heroAthlete}
+    alt="Athlete preparing to deadlift a heavy barbell inside a dark strength gym"
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_28%] opacity-90"
+    loading="eager"
+    fetchpriority="high"
+    widths={[768, 1280, 1920]}
+    sizes="100vw"
+  />
+  <!-- Layered dark charcoal scrim keeping left typography razor-sharp and athlete vivid on right -->
+  <div class="hero-scrim pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <!-- Subtle emerald radial ambient light -->
+  <div
+    class="hero-ambient-glow animate-ambient-drift pointer-events-none absolute top-1/2 left-[24%] h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+    aria-hidden="true"
+  ></div>
+  <!-- Restrained geometric decorative elements -->
+  <div
+    class="pointer-events-none absolute top-1/2 -left-[18%] hidden h-[720px] w-[720px] -translate-y-1/2 rounded-full border border-white/[0.06] lg:block"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="bg-dot-matrix pointer-events-none absolute bottom-12 left-8 hidden h-28 w-36 opacity-30 md:block"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="bg-diagonal-lines pointer-events-none absolute inset-y-0 right-0 hidden w-[28%] opacity-40 lg:block"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative z-10 mx-auto w-full max-w-[1360px] px-5 md:px-8 lg:px-10">
+    <div class="max-w-2xl">
+      <p class="hero-eyebrow-tag animate-hero-enter">
+        <span class="h-1.5 w-1.5 rounded-full bg-[#B8E65A]" aria-hidden="true"></span>
+        <span data-i18n="hero.eyebrow">{t('hero.eyebrow', 'id')}</span>
+      </p>
+
+      <h1
+        class="font-display animate-hero-enter-1 mt-6 text-[clamp(3.35rem,7.2vw,6.1rem)] leading-[0.9] font-extrabold tracking-[-0.01em] text-[#F4F5F2] uppercase"
+        data-i18n-html="hero.titleHtml"
+        set:html={t('hero.titleHtml', 'id')}
+      />
+
+      <p class="animate-hero-enter-2 mt-6 max-w-lg text-base leading-relaxed text-[#C6CEC8] md:text-lg" data-i18n="hero.desc">
+        {t('hero.desc', 'id')}
+      </p>
+
+      <div class="animate-hero-enter-3 mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:items-center">
+        <PrimaryButton href="#free-trial" variant="framed" showArrow>
+          <span data-i18n="hero.ctaPrimary">{t('hero.ctaPrimary', 'id')}</span>
+        </PrimaryButton>
+        <PrimaryButton href="#facilities" variant="secondary">
+          <span data-i18n="hero.ctaSecondary">{t('hero.ctaSecondary', 'id')}</span>
+        </PrimaryButton>
+      </div>
+
+      <!-- Subtle non-numeric training scope strip -->
+      <div class="font-mono-label animate-hero-enter-3 mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/12 pt-6 text-[11px] tracking-[0.1em] text-[#A0A8A2] uppercase">
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#24C77A]" aria-hidden="true"></span>
+          <span data-i18n="hero.zone1">{t('hero.zone1', 'id')}</span>
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#24C77A]" aria-hidden="true"></span>
+          <span data-i18n="hero.zone2">{t('hero.zone2', 'id')}</span>
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#B8E65A]" aria-hidden="true"></span>
+          <span data-i18n="hero.zone3">{t('hero.zone3', 'id')}</span>
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#24C77A]" aria-hidden="true"></span>
+          <span data-i18n="hero.zone4">{t('hero.zone4', 'id')}</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

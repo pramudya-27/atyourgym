@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/HeroSection.astro';
+import AboutSection from '../components/AboutSection.astro';
+import BenefitsSection from '../components/BenefitsSection.astro';
+import FacilitiesSection from '../components/FacilitiesSection.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import LocationsSection from '../components/LocationsSection.astro';
+import FreeTrialSection from '../components/FreeTrialSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import LatestArticlesSection from '../components/LatestArticlesSection.astro';
+import { t } from '../i18n/utils';
+---
+
+<BaseLayout
+  titleKey="meta.home.title"
+  descKey="meta.home.desc"
+  title={t('meta.home.title', 'id')}
+  description={t('meta.home.desc', 'id')}
+  canonicalPath="/"
+  ogType="website"
+>
+  <HeroSection />
+  <AboutSection />
+  <BenefitsSection />
+  <FacilitiesSection />
+  <ExperienceSection />
+  <LocationsSection />
+  <FreeTrialSection />
+  <LatestArticlesSection />
+  <ContactSection />
+</BaseLayout>

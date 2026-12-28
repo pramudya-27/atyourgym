@@ -1,0 +1,209 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleContent from '../../components/ArticleContent.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { MEDIA } from '../../data/media';
+import { BLOG_ARTICLES, formatDisplayDate, type BlogArticle } from '../../data/site';
+import { t, type TranslationKey } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return BLOG_ARTICLES.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: BlogArticle;
+}
+
+const typeKeyMap: Record<string, TranslationKey> = {
+  Article: 'blog.type.Article',
+  Event: 'blog.type.Event',
+  News: 'blog.type.News',
+  Community: 'blog.type.Community',
+  Challenge: 'blog.type.Challenge',
+};
+
+const { article } = Astro.props;
+const typeKey = typeKeyMap[article.contentType];
+const relatedArticles = BLOG_ARTICLES.filter((a) => a.slug !== article.slug)
+  .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
+  .slice(0, 3);
+---
+
+<BaseLayout
+  title={`${article.title} — AT YOUR GYM`}
+  description={article.excerpt}
+  canonicalPath={`/blog/${article.slug}/`}
+  ogType="article"
+>
+  <article class="bg-[#FFFFFF] text-[#171B18]">
+    <!-- Dark editorial article header band (seamless under dark navbar) -->
+    <div class="bg-[#141714] pt-32 pb-28 text-[#F4F5F2] md:pt-40 md:pb-36">
+      <div class="mx-auto max-w-4xl px-5 md:px-8">
+        <nav aria-label="Breadcrumb" class="font-mono-label mb-6 flex flex-wrap items-center gap-2 text-[11px] text-[#7E8982] uppercase">
+          <a href="/#home" class="transition-colors hover:text-[#24C77A]" data-i18n="blog.home">{t('blog.home', 'id')}</a>
+          <span class="text-white/25" aria-hidden="true">/</span>
+          <a href="/blog" class="transition-colors hover:text-[#24C77A]" data-i18n="blog.crumb">{t('blog.crumb', 'id')}</a>
+          <span class="text-white/25" aria-hidden="true">/</span>
+          <span class="text-[#A0A8A2]">{article.category}</span>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            class="font-mono-label rounded-sm bg-[#16A36A] px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-[#141714] uppercase"
+            data-i18n={typeKey}
+          >
+            {t(typeKey, 'id')}
+          </span>
+          <span class="eyebrow-label">{article.category}</span>
+          <span class="demo-badge" data-i18n="blog.demoArticleBadge">{t('blog.demoArticleBadge', 'id')}</span>
+        </div>
+
+        {/* Article title, metadata, and body always remain in original source language */}
+        <h1 class="font-display mt-4 text-4xl leading-[0.96] font-extrabold text-[#F4F5F2] uppercase sm:text-5xl lg:text-6xl">
+          {article.title}
+        </h1>
+
+        <div class="font-mono-label mt-6 flex flex-wrap items-center gap-4 border-t border-[#27332B] pt-5 text-xs text-[#A0A8A2]">
+          <span><span data-i18n="blog.detailBy">{t('blog.detailBy', 'id')}</span> {article.author}</span>
+          <span aria-hidden="true">&middot;</span>
+          <time datetime={article.publishedAt}>{formatDisplayDate(article.publishedAt)}</time>
+          <span aria-hidden="true">&middot;</span>
+          <span>{article.readTime}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlapping featured image bridging dark header onto crisp white reading body -->
+    <div class="mx-auto -mt-20 max-w-5xl px-5 md:-mt-28 md:px-8">
+      <div class="overflow-hidden rounded border border-[#D9DED9] bg-[#F2F3F0] shadow-[0_24px_50px_-24px_rgba(20,23,20,0.32)]">
+        <Image
+          src={MEDIA[article.imageKey]}
+          alt={article.title}
+          class="aspect-[16/9] w-full object-cover object-center"
+          widths={[640, 1024, 1440]}
+          sizes="(max-width: 1024px) 100vw, 1024px"
+          loading="eager"
+        />
+      </div>
+    </div>
+
+    <div class="pb-20">
+      {(article.eventDate || article.eventLocation || article.statusLabel) && (
+        <div class="mx-auto mt-10 max-w-3xl px-5 md:px-8">
+          <div class="grid gap-4 rounded border border-[#D9DED9] bg-[#F2F3F0] p-5 sm:grid-cols-3 sm:items-center sm:p-6">
+            {article.eventDate && (
+              <div>
+                <p class="font-mono-label text-[10px] text-[#656D67] uppercase" data-i18n="blog.metaSchedule">{t('blog.metaSchedule', 'id')}</p>
+                <p class="mt-1 text-sm font-semibold text-[#171B18]">{article.eventDate}</p>
+              </div>
+            )}
+            {article.eventLocation && (
+              <div>
+                <p class="font-mono-label text-[10px] text-[#656D67] uppercase" data-i18n="blog.metaLocation">{t('blog.metaLocation', 'id')}</p>
+                <p class="mt-1 text-sm font-semibold text-[#171B18]">{article.eventLocation}</p>
+              </div>
+            )}
+            {article.statusLabel && (
+              <div>
+                <p class="font-mono-label text-[10px] text-[#656D67] uppercase" data-i18n="blog.metaStatus">{t('blog.metaStatus', 'id')}</p>
+                <p class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#16A36A]">
+                  <span class="h-1.5 w-1.5 rounded-full bg-[#16A36A]" aria-hidden="true"></span>
+                  <span>{article.statusLabel}</span>
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <ArticleContent article={article} />
+
+      <!-- Share & Back to Blog -->
+      <div class="mx-auto mt-12 max-w-3xl px-5 md:px-8">
+        <div class="flex flex-col gap-4 border-y border-[#D9DED9] py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-mono-label text-xs text-[#171B18] uppercase" data-i18n="blog.shareTitle">{t('blog.shareTitle', 'id')}</p>
+            <p id="share-feedback" class="mt-1 text-xs text-[#656D67]" data-i18n="blog.shareDesc">
+              {t('blog.shareDesc', 'id')}
+            </p>
+          </div>
+          <button
+            id="copy-link-btn"
+            type="button"
+            data-i18n="blog.copyLink"
+            class="cursor-pointer rounded-sm border border-[#D9DED9] bg-[#F2F3F0] px-4 py-2 text-xs font-semibold tracking-[0.08em] text-[#171B18] uppercase transition-colors hover:border-[#16A36A] hover:text-[#16A36A]"
+          >
+            {t('blog.copyLink', 'id')}
+          </button>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <a href="/blog" class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.1em] text-[#16A36A] uppercase transition-colors hover:text-[#171B18]">
+            <span aria-hidden="true">&larr;</span>
+            <span data-i18n="blog.backToBlog">{t('blog.backToBlog', 'id')}</span>
+          </a>
+          <a href="/#free-trial" class="btn-primary" data-i18n="fac.cta">
+            {t('fac.cta', 'id')}
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- Related Articles -->
+  <section class="section-light border-t border-[#D9DED9] bg-[#F2F3F0] py-20 text-[#171B18]">
+    <div class="mx-auto max-w-[1360px] px-5 md:px-8 lg:px-10">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-8">
+        <div>
+          <p class="eyebrow-label-light" data-i18n="blog.relatedEyebrow">{t('blog.relatedEyebrow', 'id')}</p>
+          <h2
+            class="font-display mt-2 text-3xl font-bold text-[#171B18] uppercase sm:text-4xl"
+            data-i18n-html="blog.relatedTitleHtml"
+            set:html={t('blog.relatedTitleHtml', 'id')}
+          />
+        </div>
+        <a href="/blog" class="btn-secondary-light" data-i18n="blog.relatedViewAll">{t('blog.relatedViewAll', 'id')}</a>
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {relatedArticles.map((rel) => (
+          <ArticleCard article={rel} compact />
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const tr = (key) => (typeof window.__aygT === 'function' ? window.__aygT(key) : key);
+    const copyBtn = document.getElementById('copy-link-btn');
+    const feedback = document.getElementById('share-feedback');
+    let feedbackKey = 'blog.shareDesc';
+
+    window.addEventListener('ayg:langchange', () => {
+      if (feedback && feedbackKey) feedback.textContent = tr(feedbackKey);
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        feedbackKey = 'blog.copied';
+        if (feedback) {
+          feedback.textContent = tr('blog.copied');
+          feedback.className = 'mt-1 text-xs font-medium text-[#16A36A]';
+        }
+      } catch {
+        feedbackKey = 'blog.copyFail';
+        if (feedback) {
+          feedback.textContent = tr('blog.copyFail');
+          feedback.className = 'mt-1 text-xs font-medium text-[#171B18]';
+        }
+      }
+    });
+  })();
+</script>

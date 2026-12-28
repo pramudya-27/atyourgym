@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import SectionHeading from './SectionHeading.astro';
+import { t } from '../i18n/utils';
+---
+
+<section class="relative overflow-hidden border-b border-[#27332B] bg-[#141714] pt-32 pb-16 md:pt-40 md:pb-20">
+  <Image
+    src={MEDIA.blogFeatured}
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-20"
+    widths={[768, 1280, 1920]}
+    sizes="100vw"
+    loading="eager"
+  />
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#141714]/94 via-[#141714]/86 to-[#141714]/78" aria-hidden="true"></div>
+  <div class="hero-ambient-glow pointer-events-none absolute -top-24 right-[-10%] h-[420px] w-[420px] rounded-full" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-[1360px] px-5 md:px-8 lg:px-10">
+    <nav aria-label="Breadcrumb" class="font-mono-label mb-6 flex flex-wrap items-center gap-2 text-[11px] text-[#7E8982] uppercase">
+      <a href="/#home" class="transition-colors hover:text-[#24C77A]" data-i18n="blog.home">{t('blog.home', 'id')}</a>
+      <span class="text-white/25" aria-hidden="true">/</span>
+      <span class="text-[#A0A8A2]" data-i18n="blog.crumb">{t('blog.crumb', 'id')}</span>
+    </nav>
+
+    <SectionHeading
+      eyebrow={t('blog.eyebrow', 'id')}
+      eyebrowKey="blog.eyebrow"
+      title="EVENTS, NEWS & GYM HIGHLIGHTS."
+      titleHtmlKey="blog.titleHtml"
+      description={t('blog.desc', 'id')}
+      descKey="blog.desc"
+      badge={t('blog.badge', 'id')}
+      badgeKey="blog.badge"
+      headingTag="h1"
+    />
+  </div>
+</section>

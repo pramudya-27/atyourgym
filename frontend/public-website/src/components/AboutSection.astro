@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import SectionHeading from './SectionHeading.astro';
+import { t } from '../i18n/utils';
+---
+
+<section id="about" class="section-light relative scroll-mt-20 overflow-hidden border-t border-[#D9DED9] bg-[#FFFFFF] py-20 text-[#171B18] md:py-24 lg:py-28">
+  <div class="relative mx-auto grid max-w-[1360px] items-center gap-12 px-5 md:px-8 lg:grid-cols-12 lg:gap-16 lg:px-10">
+    <div class="relative lg:col-span-6" data-reveal="left">
+      <div class="bg-dot-matrix-light pointer-events-none absolute -right-4 -bottom-4 hidden h-28 w-28 opacity-80 md:block" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -top-2.5 -left-2.5 hidden h-7 w-7 border-t-2 border-l-2 border-[#16A36A] md:block" aria-hidden="true"></div>
+      <div class="group relative overflow-hidden rounded border border-[#D9DED9] bg-[#F2F3F0]">
+        <Image
+          src={MEDIA.aboutInterior}
+          alt="AT YOUR GYM modern strength training floor interior"
+          class="aspect-[16/10] w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          widths={[560, 960, 1280]}
+          sizes="(max-width: 1024px) 100vw, 50vw"
+        />
+      </div>
+    </div>
+
+    <div class="lg:col-span-6" data-reveal="right" data-reveal-delay="90">
+      <SectionHeading
+        eyebrow={t('about.eyebrow', 'id')}
+        eyebrowKey="about.eyebrow"
+        title="BUILT FOR EVERY STEP OF YOUR FITNESS JOURNEY."
+        titleHtmlKey="about.titleHtml"
+        theme="light"
+      />
+      <p class="mt-6 text-base leading-relaxed text-[#656D67]" data-i18n="about.p1">
+        {t('about.p1', 'id')}
+      </p>
+      <p class="mt-4 text-sm leading-relaxed text-[#656D67] md:text-base" data-i18n="about.p2">
+        {t('about.p2', 'id')}
+      </p>
+
+      <div class="mt-8 grid gap-6 border-t border-[#D9DED9] pt-7 sm:grid-cols-2">
+        <div>
+          <p class="font-mono-label text-xs text-[#16A36A] uppercase" data-i18n="about.pillar1Label">{t('about.pillar1Label', 'id')}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-[#2E3530]" data-i18n="about.pillar1Desc">
+            {t('about.pillar1Desc', 'id')}
+          </p>
+        </div>
+        <div>
+          <p class="font-mono-label text-xs text-[#16A36A] uppercase" data-i18n="about.pillar2Label">{t('about.pillar2Label', 'id')}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-[#2E3530]" data-i18n="about.pillar2Desc">
+            {t('about.pillar2Desc', 'id')}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

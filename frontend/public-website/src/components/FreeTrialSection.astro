@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import SectionHeading from './SectionHeading.astro';
+import { t } from '../i18n/utils';
+---
+
+<section id="free-trial" class="relative scroll-mt-20 overflow-hidden border-y border-[#27332B] bg-[#141714] py-20 md:py-24 lg:py-28">
+  <Image
+    src={MEDIA.facilityStrength}
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-25"
+    widths={[768, 1280, 1920]}
+    sizes="100vw"
+  />
+  <div
+    class="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#141714]/94 via-[#102018]/86 to-[#141714]/94"
+    aria-hidden="true"
+  ></div>
+  <div class="pointer-events-none absolute -right-24 top-1/2 h-[440px] w-[440px] -translate-y-1/2 rounded-full bg-[#16A36A]/18 blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-[1360px] px-5 md:px-8 lg:px-10">
+    <div class="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end" data-reveal>
+      <div class="max-w-2xl">
+        <SectionHeading
+          eyebrow={t('ft.eyebrow', 'id')}
+          eyebrowKey="ft.eyebrow"
+          title="EXPERIENCE THE FLOOR FIRSTHAND."
+          titleHtmlKey="ft.titleHtml"
+          description={t('ft.desc', 'id')}
+          descKey="ft.desc"
+        />
+      </div>
+
+      <button
+        type="button"
+        data-open-freetrial
+        class="btn-primary-framed shrink-0 cursor-pointer"
+      >
+        <span data-i18n="ft.openCta">{t('ft.openCta', 'id')}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+
+    <ol class="mt-12 grid gap-8 border-t border-[#27332B] pt-10 md:grid-cols-3" data-reveal data-reveal-delay="80">
+      <li class="flex gap-4">
+        <span class="font-mono-label text-sm text-[#B8E65A]">01</span>
+        <div>
+          <h3 class="text-base font-semibold text-[#F4F5F2]" data-i18n="ft.step1Title">{t('ft.step1Title', 'id')}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-[#A0A8A2]" data-i18n="ft.step1Desc">
+            {t('ft.step1Desc', 'id')}
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-4">
+        <span class="font-mono-label text-sm text-[#B8E65A]">02</span>
+        <div>
+          <h3 class="text-base font-semibold text-[#F4F5F2]" data-i18n="ft.step2Title">{t('ft.step2Title', 'id')}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-[#A0A8A2]" data-i18n="ft.step2Desc">
+            {t('ft.step2Desc', 'id')}
+          </p>
+        </div>
+      </li>
+      <li class="flex gap-4">
+        <span class="font-mono-label text-sm text-[#B8E65A]">03</span>
+        <div>
+          <h3 class="text-base font-semibold text-[#F4F5F2]" data-i18n="ft.step3Title">{t('ft.step3Title', 'id')}</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-[#A0A8A2]" data-i18n="ft.step3Desc">
+            {t('ft.step3Desc', 'id')}
+          </p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>

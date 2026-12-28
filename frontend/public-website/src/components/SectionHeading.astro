@@ -1,0 +1,104 @@
+---
+import { t, type TranslationKey } from '../i18n/utils';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  accent?: string;
+  description?: string;
+  align?: 'left' | 'center';
+  badge?: string;
+  headingTag?: 'h1' | 'h2';
+  theme?: 'dark' | 'light';
+  eyebrowKey?: TranslationKey;
+  titleHtmlKey?: TranslationKey;
+  descKey?: TranslationKey;
+  badgeKey?: TranslationKey;
+}
+
+const {
+  eyebrow,
+  title,
+  accent,
+  description,
+  align = 'left',
+  badge,
+  headingTag = 'h2',
+  theme = 'dark',
+  eyebrowKey,
+  titleHtmlKey,
+  descKey,
+  badgeKey,
+} = Astro.props;
+
+const isLight = theme === 'light';
+const Tag = headingTag;
+let before = title;
+let matched = '';
+let after = '';
+
+if (accent && !titleHtmlKey) {
+  const idx = title.toLowerCase().indexOf(accent.toLowerCase());
+  if (idx >= 0) {
+    before = title.slice(0, idx);
+    matched = title.slice(idx, idx + accent.length);
+    after = title.slice(idx + accent.length);
+  }
+}
+
+const resolvedEyebrow = eyebrowKey ? t(eyebrowKey, 'id') : eyebrow;
+const resolvedDesc = descKey ? t(descKey, 'id') : description;
+const resolvedBadge = badgeKey ? t(badgeKey, 'id') : badge;
+---
+
+<div class:list={[align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl']}>
+  <div class:list={['flex flex-wrap items-center gap-3', align === 'center' && 'justify-center']}>
+    <p class:list={[isLight ? 'eyebrow-label-light' : 'eyebrow-label']} data-i18n={eyebrowKey}>{resolvedEyebrow}</p>
+    {(resolvedBadge || badgeKey) && (
+      <span class:list={[isLight ? 'demo-badge-light' : 'demo-badge']} data-i18n={badgeKey}>{resolvedBadge}</span>
+    )}
+  </div>
+  {titleHtmlKey ? (
+    <Tag
+      data-i18n-html={titleHtmlKey}
+      set:html={t(titleHtmlKey, 'id')}
+      class:list={[
+        'font-display mt-3 leading-[0.95] font-bold tracking-[-0.005em] uppercase',
+        isLight ? 'text-[#171B18]' : 'text-[#F4F5F2]',
+        headingTag === 'h1'
+          ? 'text-4xl sm:text-6xl lg:text-7xl'
+          : 'text-4xl sm:text-5xl lg:text-[3.5rem]',
+      ]}
+    />
+  ) : (
+    <Tag
+      class:list={[
+        'font-display mt-3 leading-[0.95] font-bold tracking-[-0.005em] uppercase',
+        isLight ? 'text-[#171B18]' : 'text-[#F4F5F2]',
+        headingTag === 'h1'
+          ? 'text-4xl sm:text-6xl lg:text-7xl'
+          : 'text-4xl sm:text-5xl lg:text-[3.5rem]',
+      ]}
+    >
+      {matched ? (
+        <>
+          {before}<span class:list={[isLight ? 'text-[#16A36A]' : 'text-[#24C77A]']}>{matched}</span>{after}
+        </>
+      ) : (
+        title
+      )}
+    </Tag>
+  )}
+  {(resolvedDesc || descKey) && (
+    <p
+      data-i18n={descKey}
+      class:list={[
+        'mt-4 text-sm leading-relaxed md:text-base',
+        isLight ? 'text-[#656D67]' : 'text-[#A0A8A2]',
+        align === 'center' && 'mx-auto max-w-xl',
+      ]}
+    >
+      {resolvedDesc}
+    </p>
+  )}
+</div>

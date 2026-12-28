@@ -1,0 +1,171 @@
+---
+import FreeTrialForm from './FreeTrialForm.astro';
+import { t } from '../i18n/utils';
+---
+
+<!-- Backdrop for floating Free Trial slide-out panel -->
+<div
+  id="ft-drawer-backdrop"
+  class="ft-drawer-backdrop pointer-events-none fixed inset-0 z-[60] bg-black/65 opacity-0 backdrop-blur-[2px]"
+  aria-hidden="true"
+></div>
+
+<!-- Floating Right-Edge Tab + Slide-Out Free Trial Panel -->
+<div
+  id="ft-drawer-wrapper"
+  class="ft-drawer-wrapper fixed top-1/2 right-0 z-[45] flex items-center"
+  data-ft-open="false"
+>
+  <!-- Attached Vertical Floating Edge Tab (Emerald AT YOUR GYM identity) -->
+  <button
+    id="ft-drawer-tab"
+    type="button"
+    aria-controls="ft-drawer-panel"
+    aria-expanded="false"
+    class="ft-edge-tab ft-edge-tab-glow group flex h-44 w-[42px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-r-md border border-l-0 border-[#24C77A]/60 bg-[#16A36A] text-[#141714] shadow-[-8px_0_28px_-6px_rgba(22,163,106,0.45)] hover:bg-[#24C77A]"
+  >
+    <span class="font-display text-[15px] leading-none font-extrabold tracking-[0.14em] uppercase" data-i18n="ft.tabLabel">
+      {t('ft.tabLabel', 'id')}
+    </span>
+    <svg
+      id="ft-tab-chevron"
+      class="h-4 w-4 shrink-0 transition-transform duration-300 ease-out"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.6"
+      aria-hidden="true"
+    >
+      <path d="M9 6l6 6-6 6" stroke-linecap="square" />
+    </svg>
+  </button>
+
+  <!-- Floating Form Card -->
+  <aside
+    id="ft-drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    inert
+    aria-labelledby="ft-drawer-title"
+    class="ft-drawer-panel relative max-h-[calc(100vh-2rem)] w-[calc(100vw-46px)] max-w-[420px] overflow-y-auto rounded-l-lg border border-r-0 border-[#27332B] bg-[#1C211D]/98 shadow-[-20px_18px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-md"
+  >
+    <!-- Top emerald accent bar -->
+    <div class="h-1 w-full bg-gradient-to-r from-[#16A36A] via-[#24C77A] to-[#B8E65A]" aria-hidden="true"></div>
+    <!-- Subtle ambient glow inside card -->
+    <div
+      class="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-[#16A36A]/14 blur-3xl"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative p-5 sm:p-7">
+      <div class="ft-stagger ft-stagger-1 mb-5 flex items-start justify-between gap-3 border-b border-[#27332B] pb-4">
+        <div>
+          <p class="eyebrow-label text-[10px]" data-i18n="ft.formEyebrow">{t('ft.formEyebrow', 'id')}</p>
+          <h2 id="ft-drawer-title" class="font-display mt-1 text-3xl leading-none font-bold text-[#F4F5F2] uppercase" data-i18n="ft.formTitle">
+            {t('ft.formTitle', 'id')}
+          </h2>
+          <span class="demo-badge mt-2" data-i18n="ft.formBadge">{t('ft.formBadge', 'id')}</span>
+        </div>
+        <button
+          id="ft-drawer-close"
+          type="button"
+          aria-label={t('ft.closeDrawer', 'id')}
+          data-i18n-aria-label="ft.closeDrawer"
+          class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-[#3D4A41] bg-[#141714] text-[#A0A8A2] transition-colors hover:border-[#24C77A] hover:text-[#24C77A]"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="square" />
+          </svg>
+        </button>
+      </div>
+
+      <FreeTrialForm compact />
+    </div>
+  </aside>
+</div>
+
+<script is:inline>
+  (() => {
+    const initDrawer = () => {
+      const wrapper = document.getElementById('ft-drawer-wrapper');
+      const panel = document.getElementById('ft-drawer-panel');
+      const tab = document.getElementById('ft-drawer-tab');
+      const closeBtn = document.getElementById('ft-drawer-close');
+      const backdrop = document.getElementById('ft-drawer-backdrop');
+      const chevron = document.getElementById('ft-tab-chevron');
+      if (!wrapper || !panel || !tab || !backdrop) return;
+
+      let lastTrigger = null;
+
+      const setOpen = (open, triggerEl = null) => {
+        wrapper.classList.toggle('is-open', open);
+        wrapper.classList.toggle('z-[70]', open);
+        wrapper.classList.toggle('z-[45]', !open);
+        wrapper.setAttribute('data-ft-open', String(open));
+        panel.setAttribute('aria-hidden', String(!open));
+        panel.inert = !open;
+        tab.setAttribute('aria-expanded', String(open));
+
+        if (chevron) chevron.classList.toggle('rotate-180', open);
+
+        backdrop.classList.toggle('opacity-100', open);
+        backdrop.classList.toggle('opacity-0', !open);
+        backdrop.classList.toggle('pointer-events-none', !open);
+        backdrop.setAttribute('aria-hidden', String(!open));
+
+        document.body.style.overflow = open ? 'hidden' : '';
+
+        if (open) {
+          lastTrigger = triggerEl || tab;
+          window.setTimeout(() => {
+            const nameField = document.getElementById('ft-name');
+            const isFormVisible = !document.getElementById('free-trial-form')?.classList.contains('hidden');
+            if (isFormVisible && nameField) nameField.focus({ preventScroll: true });
+            else closeBtn?.focus({ preventScroll: true });
+          }, 260);
+        } else if (lastTrigger && typeof lastTrigger.focus === 'function') {
+          lastTrigger.focus({ preventScroll: true });
+          lastTrigger = null;
+        }
+      };
+
+      tab.addEventListener('click', () => {
+        const isOpen = wrapper.getAttribute('data-ft-open') === 'true';
+        setOpen(!isOpen, tab);
+      });
+
+      closeBtn?.addEventListener('click', () => setOpen(false));
+      backdrop.addEventListener('click', () => setOpen(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wrapper.getAttribute('data-ft-open') === 'true') {
+          setOpen(false);
+        }
+      });
+
+      // Open drawer from explicit triggers or any #free-trial CTA across the site
+      document.addEventListener('click', (e) => {
+        const trigger = e.target?.closest?.('[data-open-freetrial], a[href="#free-trial"], a[href="/#free-trial"]');
+        if (!trigger) return;
+        // Close mobile nav drawer first if it was open
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        if (mobileDrawer?.getAttribute('aria-hidden') === 'false') {
+          document.getElementById('mobile-menu-close')?.click();
+        }
+        e.preventDefault();
+        setOpen(true, trigger);
+      });
+
+      // Expose global API
+      window.__aygOpenFreeTrial = () => setOpen(true);
+      window.__aygCloseFreeTrial = () => setOpen(false);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initDrawer, { once: true });
+    } else {
+      initDrawer();
+    }
+  })();
+</script>

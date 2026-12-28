@@ -1,0 +1,30 @@
+---
+import type { BlogArticle } from '../data/site';
+
+interface Props {
+  article: BlogArticle;
+}
+
+const { article } = Astro.props;
+---
+
+<div class="mx-auto mt-12 max-w-3xl px-5 md:px-8">
+  <p class="mb-8 text-lg leading-relaxed font-medium text-[#171B18] md:text-xl">
+    {article.excerpt}
+  </p>
+
+  <div class="article-prose-light">
+    {article.body.map((block) => {
+      if (block.type === 'h2') return <h2>{block.text}</h2>;
+      if (block.type === 'quote') return <blockquote>{block.text}</blockquote>;
+      if (block.type === 'ul') {
+        return (
+          <ul>
+            {block.items.map((item) => <li>{item}</li>)}
+          </ul>
+        );
+      }
+      return <p>{block.text}</p>;
+    })}
+  </div>
+</div>

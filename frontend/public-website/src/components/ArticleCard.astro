@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import { formatDisplayDate, type BlogArticle } from '../data/site';
+import { t, type TranslationKey } from '../i18n/utils';
+
+interface Props {
+  article: BlogArticle;
+  compact?: boolean;
+}
+
+const { article, compact = false } = Astro.props;
+
+const typeKeyMap: Record<string, TranslationKey> = {
+  Article: 'blog.type.Article',
+  Event: 'blog.type.Event',
+  News: 'blog.type.News',
+  Community: 'blog.type.Community',
+  Challenge: 'blog.type.Challenge',
+};
+
+const isHighlightedType = article.contentType === 'Event' || article.contentType === 'Challenge';
+const typeKey = typeKeyMap[article.contentType];
+const ctaKey: TranslationKey = article.contentType === 'Article' ? 'art.readArticle' : 'art.readDetails';
+---
+
+<article
+  data-article-card
+  data-content-type={article.contentType}
+  data-search={`${article.title} ${article.excerpt} ${article.category} ${article.contentType}`.toLowerCase()}
+  class="card-interactive-light group flex flex-col overflow-hidden rounded border border-[#D9DED9] bg-[#FFFFFF]"
+>
+  <a href={`/blog/${article.slug}`} class="relative block overflow-hidden bg-[#E6EAE6]">
+    <Image
+      src={MEDIA[article.imageKey]}
+      alt={article.title}
+      class:list={[
+        'w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]',
+        compact ? 'aspect-[16/10]' : 'aspect-[4/3]',
+      ]}
+      widths={[400, 680]}
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+    />
+    <span
+      data-i18n={typeKey}
+      class:list={[
+        'font-mono-label absolute top-3 left-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase',
+        isHighlightedType
+          ? 'bg-[#16A36A] text-[#141714]'
+          : 'border border-white/15 bg-[#141714]/90 text-[#F4F5F2]',
+      ]}
+    >
+      {t(typeKey, 'id')}
+    </span>
+  </a>
+  <div class="flex flex-1 flex-col p-6">
+    <div class="font-mono-label flex flex-wrap items-center gap-2 text-[11px] text-[#656D67] uppercase">
+      <span class="text-[#16A36A]">{article.category}</span>
+      <span aria-hidden="true">&middot;</span>
+      <time datetime={article.publishedAt}>{formatDisplayDate(article.publishedAt)}</time>
+    </div>
+    <h3 class="font-display mt-3 text-2xl leading-[1.06] font-bold tracking-[0.01em] text-[#171B18] uppercase">
+      <a href={`/blog/${article.slug}`} class="transition-colors hover:text-[#16A36A]">
+        {article.title}
+      </a>
+    </h3>
+    <p class="mt-2.5 text-sm leading-relaxed text-[#656D67]">
+      {article.excerpt}
+    </p>
+
+    {(article.eventDate || article.eventLocation) && (
+      <div class="font-mono-label mt-4 space-y-1 border-t border-[#D9DED9] pt-3 text-[11px] text-[#2E3530]">
+        {article.eventDate && (
+          <p class="flex items-center gap-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#16A36A]" aria-hidden="true"></span>
+            <span>{article.eventDate}</span>
+          </p>
+        )}
+        {article.eventLocation && (
+          <p class="flex items-center gap-1.5 text-[#656D67]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#D9DED9]" aria-hidden="true"></span>
+            <span>{article.eventLocation}</span>
+          </p>
+        )}
+      </div>
+    )}
+
+    <div class="mt-auto mt-5 flex items-center justify-between border-t border-[#D9DED9] pt-4 text-xs">
+      <span class="font-mono-label text-[#656D67]">{article.statusLabel ?? article.readTime}</span>
+      <a
+        href={`/blog/${article.slug}`}
+        class="inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] text-[#171B18] uppercase transition-colors hover:text-[#16A36A]"
+      >
+        <span data-i18n={ctaKey}>{t(ctaKey, 'id')}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</article>

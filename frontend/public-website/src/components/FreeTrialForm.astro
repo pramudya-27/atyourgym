@@ -1,0 +1,284 @@
+---
+import { REFERRAL_SOURCE_OPTIONS } from '../data/site';
+import { t } from '../i18n/utils';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div class:list={[!compact && 'rounded border border-[#27332B] bg-[#1C211D] p-6 sm:p-8 lg:p-10']}>
+  {!compact && (
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#27332B] pb-5">
+      <div>
+        <p class="eyebrow-label" data-i18n="ft.formEyebrow">{t('ft.formEyebrow', 'id')}</p>
+        <h3 class="font-display mt-1 text-3xl font-bold text-[#F4F5F2] uppercase" data-i18n="ft.formTitle">
+          {t('ft.formTitle', 'id')}
+        </h3>
+      </div>
+      <span class="demo-badge" data-i18n="ft.formBadge">{t('ft.formBadge', 'id')}</span>
+    </div>
+  )}
+
+  <div
+    id="ft-error-banner"
+    class="mb-5 hidden rounded-sm border border-[#FF5449]/40 bg-[#FF5449]/10 p-3.5 text-sm text-[#FFDAD6]"
+    role="alert"
+  >
+    <p class="font-semibold text-[#FF897D]" data-i18n="ft.errBannerTitle">{t('ft.errBannerTitle', 'id')}</p>
+    <p class="mt-1 text-xs leading-relaxed text-[#FFDAD6]/85" data-i18n="ft.errBannerDesc">
+      {t('ft.errBannerDesc', 'id')}
+    </p>
+  </div>
+
+  <div id="ft-success-panel" class="hidden py-3" role="status" aria-live="polite">
+    <div class="ft-success-pop inline-flex h-12 w-12 items-center justify-center rounded-sm bg-[#16A36A]/20 text-[#24C77A] ring-1 ring-[#24C77A]/40">
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
+        <path class="ft-check-path" d="M5 13l4 4L19 7" stroke-linecap="square" stroke-linejoin="miter" />
+      </svg>
+    </div>
+    <h4 class="font-display mt-4 text-3xl font-bold text-[#F4F5F2] uppercase" data-i18n="ft.successTitle">
+      {t('ft.successTitle', 'id')}
+    </h4>
+    <p class="mt-2.5 text-sm leading-relaxed text-[#A0A8A2]">
+      <span data-i18n="ft.successDescPrefix">{t('ft.successDescPrefix', 'id')}</span>{' '}
+      <span id="ft-summary-name" class="font-semibold text-[#F4F5F2]"></span><span data-i18n="ft.successDescSuffix">{t('ft.successDescSuffix', 'id')}</span>
+    </p>
+    <dl class="mt-5 space-y-2.5 border-y border-[#27332B] py-4 text-sm">
+      <div class="flex flex-wrap justify-between gap-2">
+        <dt class="text-[#7E8982]" data-i18n="ft.summaryWa">{t('ft.summaryWa', 'id')}</dt>
+        <dd id="ft-summary-wa" class="font-mono-label text-[#F4F5F2]"></dd>
+      </div>
+      <div class="flex flex-wrap justify-between gap-2">
+        <dt class="text-[#7E8982]" data-i18n="ft.summarySource">{t('ft.summarySource', 'id')}</dt>
+        <dd id="ft-summary-source" class="font-medium text-[#F4F5F2]"></dd>
+      </div>
+    </dl>
+    <button type="button" id="ft-reset-btn" class="btn-secondary mt-5 w-full cursor-pointer" data-i18n="ft.resetBtn">
+      {t('ft.resetBtn', 'id')}
+    </button>
+  </div>
+
+  <form id="free-trial-form" class="space-y-4" novalidate>
+    <div class="ft-stagger ft-stagger-2">
+      <label for="ft-name" class="font-mono-label mb-1.5 block text-[11px] tracking-[0.12em] text-[#A0A8A2] uppercase">
+        <span data-i18n="ft.nameLabel">{t('ft.nameLabel', 'id')}</span> <span class="text-[#24C77A]">*</span>
+      </label>
+      <input
+        id="ft-name"
+        name="fullName"
+        type="text"
+        autocomplete="name"
+        placeholder={t('ft.namePlaceholder', 'id')}
+        data-i18n-placeholder="ft.namePlaceholder"
+        class="form-field"
+      />
+      <p id="ft-name-error" class="mt-1.5 hidden text-xs text-[#FF5449]"></p>
+    </div>
+
+    <div class="ft-stagger ft-stagger-3">
+      <label for="ft-whatsapp" class="font-mono-label mb-1.5 block text-[11px] tracking-[0.12em] text-[#A0A8A2] uppercase">
+        <span data-i18n="ft.waLabel">{t('ft.waLabel', 'id')}</span> <span class="text-[#24C77A]">*</span>
+      </label>
+      <input
+        id="ft-whatsapp"
+        name="whatsapp"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder={t('ft.waPlaceholder', 'id')}
+        data-i18n-placeholder="ft.waPlaceholder"
+        class="form-field"
+      />
+      <p id="ft-whatsapp-error" class="mt-1.5 hidden text-xs text-[#FF5449]"></p>
+    </div>
+
+    <div class="ft-stagger ft-stagger-4">
+      <label for="ft-source" class="font-mono-label mb-1.5 block text-[11px] tracking-[0.12em] text-[#A0A8A2] uppercase">
+        <span data-i18n="ft.sourceLabel">{t('ft.sourceLabel', 'id')}</span> <span class="text-[#24C77A]">*</span>
+      </label>
+      <select id="ft-source" name="source" class="form-field">
+        <option value="" class="bg-[#141714] text-[#7E8982]" data-i18n="ft.sourceDefault">
+          {t('ft.sourceDefault', 'id')}
+        </option>
+        {REFERRAL_SOURCE_OPTIONS.map((opt) => (
+          <option
+            value={opt}
+            class="bg-[#141714] text-[#F4F5F2]"
+            data-i18n={opt === 'Other' ? 'ft.sourceOther' : undefined}
+          >
+            {opt === 'Other' ? t('ft.sourceOther', 'id') : opt}
+          </option>
+        ))}
+      </select>
+      <p id="ft-source-error" class="mt-1.5 hidden text-xs text-[#FF5449]"></p>
+    </div>
+
+    <div id="ft-other-wrap" class="hidden">
+      <label for="ft-other" class="font-mono-label mb-1.5 block text-[11px] tracking-[0.12em] text-[#A0A8A2] uppercase">
+        <span data-i18n="ft.otherLabel">{t('ft.otherLabel', 'id')}</span> <span class="text-[#24C77A]">*</span>
+      </label>
+      <input
+        id="ft-other"
+        name="otherSource"
+        type="text"
+        placeholder={t('ft.otherPlaceholder', 'id')}
+        data-i18n-placeholder="ft.otherPlaceholder"
+        class="form-field"
+      />
+      <p id="ft-other-error" class="mt-1.5 hidden text-xs text-[#FF5449]"></p>
+    </div>
+
+    <div class="ft-stagger ft-stagger-5 flex items-center gap-2.5 rounded-sm border border-[#27332B] bg-[#141714]/80 px-3.5 py-2.5">
+      <input id="ft-simulate-error" type="checkbox" class="h-4 w-4 shrink-0 accent-[#16A36A]" />
+      <label for="ft-simulate-error" class="text-xs leading-snug text-[#A0A8A2]" data-i18n="ft.simError">
+        {t('ft.simError', 'id')}
+      </label>
+    </div>
+
+    <div class="ft-stagger ft-stagger-6 space-y-3 pt-1">
+      <button id="ft-submit-btn" type="submit" class="btn-primary w-full cursor-pointer py-3.5">
+        <span id="ft-submit-label" data-i18n="ft.submit">{t('ft.submit', 'id')}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+
+      <p class="text-[11px] leading-relaxed text-[#7E8982]" data-i18n="ft.privacy">
+        {t('ft.privacy', 'id')}
+      </p>
+    </div>
+  </form>
+</div>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('free-trial-form');
+    const nameInput = document.getElementById('ft-name');
+    const waInput = document.getElementById('ft-whatsapp');
+    const srcSelect = document.getElementById('ft-source');
+    const otherWrap = document.getElementById('ft-other-wrap');
+    const otherInput = document.getElementById('ft-other');
+    const simError = document.getElementById('ft-simulate-error');
+    const errorBanner = document.getElementById('ft-error-banner');
+    const successPanel = document.getElementById('ft-success-panel');
+    const submitBtn = document.getElementById('ft-submit-btn');
+    const submitLabel = document.getElementById('ft-submit-label');
+    const resetBtn = document.getElementById('ft-reset-btn');
+
+    const tr = (key) => (typeof window.__aygT === 'function' ? window.__aygT(key) : key);
+    const activeErrKeys = {};
+    let lastSource = '';
+    let lastOther = '';
+
+    const triggerShake = (el) => {
+      if (!el) return;
+      el.classList.remove('ft-shake');
+      void el.offsetWidth;
+      el.classList.add('ft-shake');
+    };
+
+    const renderErr = (id, key) => {
+      const el = document.getElementById(`${id}-error`);
+      const field = document.getElementById(id);
+      if (!el || !field) return;
+      if (key) {
+        activeErrKeys[id] = key;
+        el.textContent = tr(key);
+        el.classList.remove('hidden');
+        field.classList.add('form-field-error');
+      } else {
+        delete activeErrKeys[id];
+        el.textContent = '';
+        el.classList.add('hidden');
+        field.classList.remove('form-field-error');
+      }
+    };
+
+    const refreshSummarySource = () => {
+      const summarySource = document.getElementById('ft-summary-source');
+      if (!summarySource || !lastSource) return;
+      summarySource.textContent =
+        lastSource === 'Other' ? `${tr('ft.sourceOther')} — ${lastOther}` : lastSource;
+    };
+
+    window.addEventListener('ayg:langchange', () => {
+      Object.entries(activeErrKeys).forEach(([id, key]) => {
+        const el = document.getElementById(`${id}-error`);
+        if (el) el.textContent = tr(key);
+      });
+      if (submitBtn?.disabled && submitLabel) {
+        submitLabel.textContent = tr('ft.submitting');
+      }
+      refreshSummarySource();
+    });
+
+    srcSelect?.addEventListener('change', () => {
+      const isOther = srcSelect.value === 'Other';
+      otherWrap?.classList.toggle('hidden', !isOther);
+      if (!isOther) {
+        renderErr('ft-other', '');
+        if (otherInput) otherInput.value = '';
+      }
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorBanner?.classList.add('hidden');
+      let valid = true;
+
+      const nameVal = (nameInput?.value || '').trim();
+      const waVal = (waInput?.value || '').trim();
+      const srcVal = (srcSelect?.value || '').trim();
+      const otherVal = (otherInput?.value || '').trim();
+
+      if (nameVal.length < 2) { renderErr('ft-name', 'ft.errName'); valid = false; } else renderErr('ft-name', '');
+      const digits = waVal.replace(/\D/g, '');
+      if (!waVal || digits.length < 9 || digits.length > 15) { renderErr('ft-whatsapp', 'ft.errWa'); valid = false; } else renderErr('ft-whatsapp', '');
+      if (!srcVal) { renderErr('ft-source', 'ft.errSource'); valid = false; } else renderErr('ft-source', '');
+      if (srcVal === 'Other' && otherVal.length < 2) { renderErr('ft-other', 'ft.errOther'); valid = false; } else renderErr('ft-other', '');
+
+      if (!valid) {
+        triggerShake(form);
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = tr('ft.submitting');
+
+      window.setTimeout(() => {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = tr('ft.submit');
+
+        if (simError?.checked) {
+          errorBanner?.classList.remove('hidden');
+          triggerShake(errorBanner);
+          errorBanner?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          return;
+        }
+
+        lastSource = srcVal;
+        lastOther = otherVal;
+        document.getElementById('ft-summary-name').textContent = nameVal;
+        document.getElementById('ft-summary-wa').textContent = waVal;
+        refreshSummarySource();
+        form.classList.add('hidden');
+        successPanel?.classList.remove('hidden', 'is-success-active');
+        void successPanel?.offsetWidth;
+        successPanel?.classList.add('is-success-active');
+      }, 600);
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      form?.reset();
+      lastSource = '';
+      lastOther = '';
+      Object.keys(activeErrKeys).forEach((id) => renderErr(id, ''));
+      otherWrap?.classList.add('hidden');
+      errorBanner?.classList.add('hidden');
+      successPanel?.classList.add('hidden');
+      successPanel?.classList.remove('is-success-active');
+      form?.classList.remove('hidden');
+    });
+  })();
+</script>

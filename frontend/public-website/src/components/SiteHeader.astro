@@ -1,0 +1,297 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import LanguageSelector from './LanguageSelector.astro';
+import { NAV_ITEMS } from '../data/site';
+import { t, type TranslationKey } from '../i18n/utils';
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isBlogPage = currentPath === '/blog' || currentPath.startsWith('/blog/');
+const isHomePage = currentPath === '/';
+
+const navKeyMap: Record<string, TranslationKey> = {
+  '/#home': 'nav.home',
+  '/#about': 'nav.about',
+  '/#facilities': 'nav.facilities',
+  '/#locations': 'nav.locations',
+  '/blog': 'nav.blog',
+  '/#contact': 'nav.contact',
+};
+---
+
+<header
+  id="site-header"
+  class="fixed top-0 right-0 left-0 z-50 border-b border-white/[0.08] bg-[#141714]/92 backdrop-blur-sm"
+  data-is-home={String(isHomePage)}
+>
+  <div class="mx-auto flex h-20 max-w-[1360px] items-center justify-between gap-4 px-5 md:px-8 lg:px-10">
+    <BrandLogo />
+
+    <nav class="hidden items-center gap-7 lg:flex xl:gap-9" aria-label="Primary">
+      {NAV_ITEMS.map((item) => {
+        const initiallyActive = isBlogPage
+          ? item.href === '/blog'
+          : isHomePage && item.sectionId === 'home';
+        const labelKey = navKeyMap[item.href];
+        return (
+          <a
+            href={item.href}
+            data-nav-link
+            data-section-id={item.sectionId ?? ''}
+            aria-current={initiallyActive ? (isBlogPage ? 'page' : 'true') : undefined}
+            class:list={[
+              'relative py-2 text-[13px] font-medium tracking-[0.02em] transition-colors duration-180',
+              initiallyActive ? 'text-[#F4F5F2]' : 'text-[#A0A8A2] hover:text-[#F4F5F2]',
+            ]}
+          >
+            <span data-i18n={labelKey}>{labelKey ? t(labelKey, 'id') : item.label}</span>
+            <span
+              data-nav-underline
+              class:list={[
+                'absolute right-0 bottom-0 left-0 h-[2px] origin-left bg-[#24C77A] transition-transform duration-180',
+                initiallyActive ? 'scale-x-100' : 'scale-x-0',
+              ]}
+              aria-hidden="true"
+            />
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <LanguageSelector variant="dropdown" />
+
+      <a
+        href="/#free-trial"
+        class="hidden items-center gap-2 rounded-sm bg-[#16A36A] px-5 py-2.5 text-xs font-bold tracking-[0.08em] text-[#141714] uppercase transition-all duration-180 hover:bg-[#24C77A] sm:inline-flex"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-[#141714]" aria-hidden="true"></span>
+        <span data-i18n="nav.cta">{t('nav.cta', 'id')}</span>
+      </a>
+
+      <button
+        id="mobile-menu-open"
+        type="button"
+        class="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#3D4A41] bg-[#1C211D] text-[#F4F5F2] transition-colors hover:border-[#24C77A] hover:text-[#24C77A] lg:hidden"
+        aria-label={t('nav.openMenu', 'id')}
+        data-i18n-aria-label="nav.openMenu"
+        aria-controls="mobile-drawer"
+        aria-expanded="false"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="square" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-drawer-backdrop"
+  class="pointer-events-none fixed inset-0 z-50 bg-black/75 opacity-0 transition-opacity duration-200 lg:hidden"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="mobile-drawer"
+  class="fixed top-0 right-0 bottom-0 z-50 flex w-[82vw] max-w-sm translate-x-full flex-col border-l border-[#27332B] bg-[#141714] p-6 transition-transform duration-200 ease-out lg:hidden"
+  aria-label="Mobile navigation"
+  aria-hidden="true"
+>
+  <div class="flex items-center justify-between border-b border-[#27332B] pb-5">
+    <BrandLogo />
+    <button
+      id="mobile-menu-close"
+      type="button"
+      class="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-[#3D4A41] text-[#F4F5F2] transition-colors hover:border-[#24C77A] hover:text-[#24C77A]"
+      aria-label={t('nav.closeMenu', 'id')}
+      data-i18n-aria-label="nav.closeMenu"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="square" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="mt-6 flex flex-1 flex-col gap-1" aria-label="Mobile links">
+    {NAV_ITEMS.map((item) => {
+      const initiallyActive = isBlogPage
+        ? item.href === '/blog'
+        : isHomePage && item.sectionId === 'home';
+      const labelKey = navKeyMap[item.href];
+      return (
+        <a
+          href={item.href}
+          data-mobile-nav-link
+          data-section-id={item.sectionId ?? ''}
+          aria-current={initiallyActive ? (isBlogPage ? 'page' : 'true') : undefined}
+          class:list={[
+            'flex items-center justify-between border-b border-white/[0.06] py-3.5 text-base font-medium transition-colors',
+            initiallyActive ? 'text-[#24C77A]' : 'text-[#F4F5F2] hover:text-[#24C77A]',
+          ]}
+        >
+          <span data-i18n={labelKey}>{labelKey ? t(labelKey, 'id') : item.label}</span>
+          <span class="text-xs text-[#7E8982]" aria-hidden="true">&rarr;</span>
+        </a>
+      );
+    })}
+  </nav>
+
+  <div class="mt-auto space-y-4 border-t border-[#27332B] pt-5">
+    <LanguageSelector variant="segmented" />
+    <a href="/#free-trial" data-mobile-nav-link class="btn-primary w-full" data-i18n="nav.ctaMobile">
+      {t('nav.ctaMobile', 'id')}
+    </a>
+  </div>
+</aside>
+
+<script is:inline>
+  (() => {
+    const initNavbar = () => {
+      const header = document.getElementById('site-header');
+      const isHome = header?.getAttribute('data-is-home') === 'true';
+      const openBtn = document.getElementById('mobile-menu-open');
+      const closeBtn = document.getElementById('mobile-menu-close');
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      const desktopLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
+      const mobileLinks = Array.from(document.querySelectorAll('[data-mobile-nav-link]'));
+
+      let lastScrollY = window.scrollY;
+      let ticking = false;
+      const HIDE_AFTER = 120;
+      const DELTA = 6;
+
+      const isMenuLockedOpen = () => {
+        const drawerOpen = drawer?.getAttribute('aria-hidden') === 'false';
+        const langOpen = Boolean(header?.querySelector('[data-lang-toggle][aria-expanded="true"]'));
+        return drawerOpen || langOpen;
+      };
+
+      const updateHeader = () => {
+        if (!header) return;
+        const currentY = Math.max(0, window.scrollY);
+        header.classList.toggle('nav-scrolled', currentY > 24);
+
+        if (isMenuLockedOpen() || currentY <= 80) {
+          header.classList.remove('nav-hidden');
+        } else {
+          const diff = currentY - lastScrollY;
+          if (diff > DELTA && currentY > HIDE_AFTER) {
+            header.classList.add('nav-hidden');
+          } else if (diff < -DELTA) {
+            header.classList.remove('nav-hidden');
+          }
+        }
+
+        lastScrollY = currentY;
+        ticking = false;
+      };
+
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(updateHeader);
+      };
+
+      updateHeader();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      header?.addEventListener('focusin', () => header.classList.remove('nav-hidden'));
+
+      const setDrawer = (open, returnFocus = true) => {
+        if (!drawer || !backdrop || !openBtn) return;
+        drawer.classList.toggle('translate-x-full', !open);
+        drawer.classList.toggle('translate-x-0', open);
+        drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+        backdrop.classList.toggle('opacity-0', !open);
+        backdrop.classList.toggle('pointer-events-none', !open);
+        backdrop.classList.toggle('opacity-100', open);
+        openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        document.body.style.overflow = open ? 'hidden' : '';
+        if (open && closeBtn) closeBtn.focus();
+        if (!open && returnFocus) openBtn.focus();
+      };
+
+      openBtn?.addEventListener('click', () => setDrawer(true));
+      closeBtn?.addEventListener('click', () => setDrawer(false));
+      backdrop?.addEventListener('click', () => setDrawer(false));
+      mobileLinks.forEach((link) => link.addEventListener('click', () => setDrawer(false, false)));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer?.getAttribute('aria-hidden') === 'false') setDrawer(false);
+      });
+
+      if (isHome) {
+        const setActiveSection = (activeId) => {
+          desktopLinks.forEach((link) => {
+            const id = link.getAttribute('data-section-id');
+            if (!id) return;
+            const active = id === activeId;
+            link.classList.toggle('text-[#F4F5F2]', active);
+            link.classList.toggle('text-[#A0A8A2]', !active);
+            if (active) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
+            const underline = link.querySelector('[data-nav-underline]');
+            if (underline) {
+              underline.classList.toggle('scale-x-100', active);
+              underline.classList.toggle('scale-x-0', !active);
+            }
+          });
+          mobileLinks.forEach((link) => {
+            const id = link.getAttribute('data-section-id');
+            if (!id) return;
+            const active = id === activeId;
+            link.classList.toggle('text-[#24C77A]', active);
+            link.classList.toggle('text-[#F4F5F2]', !active);
+            if (active) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
+          });
+        };
+
+        const sectionMap = [
+          { id: 'home', nav: 'home' },
+          { id: 'about', nav: 'about' },
+          { id: 'why-us', nav: 'about' },
+          { id: 'facilities', nav: 'facilities' },
+          { id: 'experience', nav: 'facilities' },
+          { id: 'locations', nav: 'locations' },
+          { id: 'free-trial', nav: '' },
+          { id: 'articles', nav: '' },
+          { id: 'contact', nav: 'contact' },
+        ];
+
+        const sections = sectionMap
+          .map((s) => ({ el: document.getElementById(s.id), nav: s.nav }))
+          .filter((s) => Boolean(s.el));
+
+        const spyOnScroll = () => {
+          const probeOffset = Math.min(window.innerHeight * 0.35, 220);
+          let currentNav = 'home';
+          for (const s of sections) {
+            if (s.el && s.el.getBoundingClientRect().top <= probeOffset) {
+              currentNav = s.nav;
+            }
+          }
+          setActiveSection(currentNav);
+        };
+
+        desktopLinks.forEach((link) => {
+          link.addEventListener('click', () => {
+            const id = link.getAttribute('data-section-id');
+            if (id) setActiveSection(id);
+          });
+        });
+
+        spyOnScroll();
+        window.addEventListener('scroll', spyOnScroll, { passive: true });
+        window.addEventListener('resize', spyOnScroll, { passive: true });
+        window.addEventListener('hashchange', spyOnScroll);
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initNavbar, { once: true });
+    } else {
+      initNavbar();
+    }
+  })();
+</script>

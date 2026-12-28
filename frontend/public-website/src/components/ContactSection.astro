@@ -1,0 +1,28 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import ContactForm from './ContactForm.astro';
+import { t } from '../i18n/utils';
+---
+
+<section id="contact" class="section-light relative scroll-mt-20 overflow-hidden border-t border-[#D9DED9] bg-[#FFFFFF] py-20 text-[#171B18] md:py-24 lg:py-28">
+  <div class="mx-auto max-w-[1360px] px-5 md:px-8 lg:px-10">
+    <div data-reveal>
+      <SectionHeading
+        eyebrow={t('ct.eyebrow', 'id')}
+        eyebrowKey="ct.eyebrow"
+        title="QUESTIONS ABOUT OUR CLUBS?"
+        titleHtmlKey="ct.titleHtml"
+        badge={t('ct.badge', 'id')}
+        badgeKey="ct.badge"
+        description={t('ct.desc', 'id')}
+        descKey="ct.desc"
+        align="center"
+        theme="light"
+      />
+    </div>
+
+    <div class="mx-auto mt-12 max-w-3xl" data-reveal>
+      <ContactForm />
+    </div>
+  </div>
+</section>

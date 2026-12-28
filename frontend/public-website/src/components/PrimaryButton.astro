@@ -1,0 +1,46 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'primary' | 'framed' | 'secondary';
+  class?: string;
+  id?: string;
+  showArrow?: boolean;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  class: className = '',
+  id,
+  showArrow = false,
+} = Astro.props;
+
+const variantClass =
+  variant === 'framed'
+    ? 'btn-primary-framed'
+    : variant === 'secondary'
+      ? 'btn-secondary'
+      : 'btn-primary';
+---
+
+{href ? (
+  <a id={id} href={href} class:list={[variantClass, 'group', className]}>
+    <slot />
+    {showArrow && (
+      <span class="transition-transform duration-180 group-hover:translate-x-1" aria-hidden="true">
+        &rarr;
+      </span>
+    )}
+  </a>
+) : (
+  <button id={id} type={type} class:list={[variantClass, 'group cursor-pointer', className]}>
+    <slot />
+    {showArrow && (
+      <span class="transition-transform duration-180 group-hover:translate-x-1" aria-hidden="true">
+        &rarr;
+      </span>
+    )}
+  </button>
+)}

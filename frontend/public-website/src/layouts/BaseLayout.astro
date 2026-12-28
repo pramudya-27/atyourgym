@@ -1,0 +1,331 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import FreeTrialDrawer from '../components/FreeTrialDrawer.astro';
+import { SITE_META } from '../data/site';
+import { DEFAULT_LANG, LANG_STORAGE_KEY, TRANSLATIONS, type TranslationKey } from '../i18n/translations';
+import { t } from '../i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  titleKey?: TranslationKey;
+  descKey?: TranslationKey;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+}
+
+const {
+  titleKey,
+  descKey,
+  title = t(titleKey ?? 'meta.home.title', DEFAULT_LANG),
+  description = t(descKey ?? 'meta.home.desc', DEFAULT_LANG),
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE_META.siteUrl).href;
+const serializedDict = JSON.stringify(TRANSLATIONS).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html
+  lang={DEFAULT_LANG}
+  data-i18n-title-key={titleKey ?? ''}
+  data-i18n-desc-key={descKey ?? ''}
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph / Social Meta -->
+    <meta property="og:site_name" content={SITE_META.brandName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImage && <meta property="og:image" content={new URL(ogImage, SITE_META.siteUrl).href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Stitch Editorial Athletic Fonts: Barlow Condensed + Lexend + Fragment Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Fragment+Mono&family=Lexend:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-reveal-ready');
+      }
+    </script>
+
+    <!-- Centralized i18n Dictionary (zero-dependency client switcher; Indonesian default) -->
+    <script type="application/json" id="ayg-i18n-dict" set:html={serializedDict}></script>
+
+    <!-- Minimal factual Organization JSON-LD (no fabricated address, rating, or phone) -->
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'HealthClub',
+      name: SITE_META.brandName,
+      url: SITE_META.siteUrl,
+      description: 'AT YOUR GYM strength and fitness facility.',
+    })} />
+  </head>
+  <body class="relative min-h-screen bg-[#141714] text-[#F4F5F2] antialiased">
+    <div class="bg-grain pointer-events-none fixed inset-0 z-[1] opacity-[0.03]" aria-hidden="true"></div>
+    <SiteHeader />
+    <main id="main-content" class="relative z-[2]">
+      <slot />
+    </main>
+    <SiteFooter />
+    <FreeTrialDrawer />
+
+    <!-- Bilingual Language Engine (ID default, persisted via localStorage) -->
+    <script is:inline define:vars={{ storageKey: LANG_STORAGE_KEY, defaultLang: DEFAULT_LANG }}>
+      (() => {
+        const dictEl = document.getElementById('ayg-i18n-dict');
+        if (!dictEl) return;
+        let dict;
+        try {
+          dict = JSON.parse(dictEl.textContent || '{}');
+        } catch {
+          return;
+        }
+
+        const isValid = (val) => val === 'id' || val === 'en';
+        let currentLang = defaultLang;
+        try {
+          const saved = window.localStorage.getItem(storageKey);
+          if (isValid(saved)) currentLang = saved;
+        } catch {
+          // Ignore storage access errors in restricted browser contexts
+        }
+
+        const translate = (key, lang = currentLang) => {
+          const bucket = dict[lang] || dict[defaultLang] || {};
+          const fallback = dict[defaultLang] || {};
+          return bucket[key] ?? fallback[key] ?? key;
+        };
+
+        const syncSelectors = (lang) => {
+          document.querySelectorAll('[data-lang-switcher]').forEach((wrap) => {
+            const flagId = wrap.querySelector('[data-lang-active-flag="id"]');
+            const flagEn = wrap.querySelector('[data-lang-active-flag="en"]');
+            const code = wrap.querySelector('[data-lang-active-code]');
+            if (flagId) flagId.classList.toggle('hidden', lang !== 'id');
+            if (flagEn) flagEn.classList.toggle('hidden', lang !== 'en');
+            if (code) code.textContent = lang.toUpperCase();
+
+            const checkId = wrap.querySelector('[data-lang-check="id"]');
+            const checkEn = wrap.querySelector('[data-lang-check="en"]');
+            if (checkId) checkId.classList.toggle('hidden', lang !== 'id');
+            if (checkEn) checkEn.classList.toggle('hidden', lang !== 'en');
+
+            wrap.querySelectorAll('[role="option"][data-set-lang]').forEach((opt) => {
+              const active = opt.getAttribute('data-set-lang') === lang;
+              opt.setAttribute('aria-selected', String(active));
+              opt.classList.toggle('text-[#F4F5F2]', active);
+              opt.classList.toggle('text-[#A0A8A2]', !active);
+            });
+          });
+
+          document.querySelectorAll('[data-set-lang]:not([role="option"])').forEach((btn) => {
+            const active = btn.getAttribute('data-set-lang') === lang;
+            btn.setAttribute('aria-pressed', String(active));
+            btn.classList.toggle('border-[#24C77A]', active);
+            btn.classList.toggle('bg-[#16A36A]/15', active);
+            btn.classList.toggle('font-bold', active);
+            btn.classList.toggle('text-[#F4F5F2]', active);
+            btn.classList.toggle('border-[#3D4A41]', !active);
+            btn.classList.toggle('bg-[#1C211D]', !active);
+            btn.classList.toggle('font-semibold', !active);
+            btn.classList.toggle('text-[#A0A8A2]', !active);
+          });
+        };
+
+        const applyLang = (lang, persist = false) => {
+          if (!isValid(lang)) lang = defaultLang;
+          currentLang = lang;
+          document.documentElement.lang = lang;
+
+          if (persist) {
+            try {
+              window.localStorage.setItem(storageKey, lang);
+            } catch {
+              // Ignore storage errors
+            }
+          }
+
+          document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (key) el.textContent = translate(key, lang);
+          });
+
+          document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-html');
+            if (key) el.innerHTML = translate(key, lang);
+          });
+
+          document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (key) el.setAttribute('placeholder', translate(key, lang));
+          });
+
+          document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-aria-label');
+            if (key) el.setAttribute('aria-label', translate(key, lang));
+          });
+
+          document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-title');
+            if (key) el.setAttribute('title', translate(key, lang));
+          });
+
+          // Update localized page metadata ONLY when page opts in (never overrides /blog/[slug])
+          const titleKey = document.documentElement.getAttribute('data-i18n-title-key');
+          if (titleKey) {
+            const nextTitle = translate(titleKey, lang);
+            document.title = nextTitle;
+            document.querySelector('meta[property="og:title"]')?.setAttribute('content', nextTitle);
+            document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', nextTitle);
+          }
+
+          const descKey = document.documentElement.getAttribute('data-i18n-desc-key');
+          if (descKey) {
+            const nextDesc = translate(descKey, lang);
+            document.querySelector('meta[name="description"]')?.setAttribute('content', nextDesc);
+            document.querySelector('meta[property="og:description"]')?.setAttribute('content', nextDesc);
+            document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', nextDesc);
+          }
+
+          syncSelectors(lang);
+          window.dispatchEvent(new CustomEvent('ayg:langchange', { detail: { lang, dict: dict[lang] } }));
+        };
+
+        const closeAllMenus = () => {
+          document.querySelectorAll('[data-lang-switcher]').forEach((wrap) => {
+            wrap.querySelector('[data-lang-menu]')?.classList.add('hidden');
+            wrap.querySelector('[data-lang-toggle]')?.setAttribute('aria-expanded', 'false');
+          });
+        };
+
+        document.querySelectorAll('[data-lang-toggle]').forEach((toggle) => {
+          toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const wrap = toggle.closest('[data-lang-switcher]');
+            const menu = wrap?.querySelector('[data-lang-menu]');
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            closeAllMenus();
+            menu.classList.toggle('hidden', !willOpen);
+            toggle.setAttribute('aria-expanded', String(willOpen));
+          });
+        });
+
+        document.querySelectorAll('[data-set-lang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const next = btn.getAttribute('data-set-lang');
+            if (isValid(next)) {
+              applyLang(next, true);
+            }
+            closeAllMenus();
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target?.closest?.('[data-lang-switcher]')) {
+            closeAllMenus();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeAllMenus();
+        });
+
+        window.__aygGetLang = () => currentLang;
+        window.__aygSetLang = (lang) => applyLang(lang, true);
+        window.__aygT = (key) => translate(key, currentLang);
+
+        applyLang(currentLang, false);
+      })();
+    </script>
+
+    <script is:inline>
+      (() => {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const targets = document.querySelectorAll('[data-reveal]');
+        if (!targets.length) return;
+
+        if (reduced || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-revealed'));
+          return;
+        }
+
+        const markRevealed = (el, immediate = false) => {
+          if (el.classList.contains('is-revealed')) return;
+          const delay = immediate ? 0 : Number(el.getAttribute('data-reveal-delay') || 0);
+          if (delay > 0) el.style.transitionDelay = `${delay}ms`;
+          el.classList.add('is-revealed');
+          // Clear inline transition delay after reveal so hover transitions stay instant
+          window.setTimeout(() => {
+            el.style.transitionDelay = '';
+            el.style.willChange = 'auto';
+          }, delay + 720);
+        };
+
+        const revealInSection = (hash) => {
+          if (!hash || hash === '#') return;
+          const target = document.getElementById(hash.replace(/^#/, ''));
+          if (!target) return;
+          if (target.hasAttribute('data-reveal')) markRevealed(target, true);
+          target.querySelectorAll('[data-reveal]').forEach((el) => markRevealed(el, true));
+        };
+
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              markRevealed(entry.target, false);
+              obs.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+        );
+
+        targets.forEach((el) => observer.observe(el));
+
+        // Reveal target section immediately on anchor clicks and hash loads
+        revealInSection(window.location.hash);
+        window.addEventListener('hashchange', () => revealInSection(window.location.hash));
+        document.querySelectorAll('a[href*="#"]').forEach((link) => {
+          link.addEventListener('click', () => {
+            const href = link.getAttribute('href') || '';
+            const hashIdx = href.indexOf('#');
+            if (hashIdx >= 0) revealInSection(href.slice(hashIdx));
+          });
+        });
+
+        // Safety fallback for items already in the top fold on initial load
+        window.setTimeout(() => {
+          document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
+              markRevealed(el, false);
+              observer.unobserve(el);
+            }
+          });
+        }, 250);
+      })();
+    </script>
+  </body>
+</html>

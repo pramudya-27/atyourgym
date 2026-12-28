@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import { MEDIA } from '../data/media';
+import { LOCATIONS } from '../data/site';
+import SectionHeading from './SectionHeading.astro';
+import { t, type TranslationKey } from '../i18n/utils';
+
+const zoneKeyMap: Record<string, TranslationKey> = {
+  Strength: 'loc.zoneStrength',
+  Cardio: 'loc.zoneCardio',
+  'Functional Turf': 'loc.zoneTurf',
+  Classes: 'loc.zoneClasses',
+  'Group Fitness': 'loc.zoneGroup',
+};
+---
+
+<section id="locations" class="section-light relative scroll-mt-20 overflow-hidden border-t border-[#D9DED9] bg-[#F2F3F0] py-20 text-[#171B18] md:py-24 lg:py-28">
+  <div class="relative mx-auto max-w-[1360px] px-5 md:px-8 lg:px-10">
+    <div data-reveal>
+      <SectionHeading
+        eyebrow={t('loc.eyebrow', 'id')}
+        eyebrowKey="loc.eyebrow"
+        title="FIND YOUR AT YOUR GYM."
+        titleHtmlKey="loc.titleHtml"
+        badge={t('loc.badge', 'id')}
+        badgeKey="loc.badge"
+        description={t('loc.desc', 'id')}
+        descKey="loc.desc"
+        theme="light"
+      />
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {LOCATIONS.map((loc, idx) => (
+        <article
+          data-reveal
+          data-reveal-delay={String(idx * 80)}
+          class="card-interactive-light group flex flex-col overflow-hidden rounded border border-[#D9DED9] bg-[#FFFFFF]"
+        >
+          <div class="relative overflow-hidden bg-[#E6EAE6]">
+            <Image
+              src={MEDIA[loc.imageKey]}
+              alt={loc.name}
+              class="aspect-[16/10] w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              widths={[400, 680]}
+              sizes="(max-width: 1024px) 100vw, 33vw"
+            />
+            <span class="font-mono-label absolute top-3 left-3 rounded-sm border border-white/15 bg-[#141714]/90 px-2.5 py-1 text-[10px] tracking-[0.12em] text-[#F4F5F2] uppercase">
+              {loc.slotLabel}
+            </span>
+          </div>
+
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="font-display text-2xl leading-tight font-bold text-[#171B18] uppercase">
+              {loc.name}
+            </h3>
+
+            <dl class="mt-4 space-y-3 border-y border-[#D9DED9] py-4 text-sm">
+              <div>
+                <dt class="font-mono-label text-[10px] text-[#656D67] uppercase" data-i18n="loc.address">{t('loc.address', 'id')}</dt>
+                <dd class="mt-0.5 text-[#171B18]">{loc.address}</dd>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <dt class="font-mono-label text-[10px] text-[#656D67] uppercase" data-i18n="loc.hours">{t('loc.hours', 'id')}</dt>
+                  <dd class="mt-0.5 text-[#2E3530]">{loc.hours}</dd>
+                </div>
+                <div>
+                  <dt class="font-mono-label text-[10px] text-[#656D67] uppercase" data-i18n="loc.whatsapp">{t('loc.whatsapp', 'id')}</dt>
+                  <dd class="mt-0.5 text-[#2E3530]">{loc.whatsapp}</dd>
+                </div>
+              </div>
+            </dl>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              {loc.zones.map((z) => {
+                const zKey = zoneKeyMap[z];
+                return (
+                  <span
+                    class="rounded-full border border-[#D9DED9] bg-[#F2F3F0] px-2.5 py-0.5 text-[11px] font-medium text-[#2E3530]"
+                    data-i18n={zKey}
+                  >
+                    {zKey ? t(zKey, 'id') : z}
+                  </span>
+                );
+              })}
+            </div>
+
+            <div class="mt-auto flex items-center justify-between gap-3 pt-6">
+              <button
+                type="button"
+                data-dir-btn={loc.id}
+                class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold tracking-[0.08em] text-[#16A36A] uppercase transition-colors hover:text-[#171B18]"
+              >
+                <span data-i18n="loc.mapPreview">{t('loc.mapPreview', 'id')}</span>
+                <span aria-hidden="true">&nearr;</span>
+              </button>
+              <a
+                href="#free-trial"
+                class="text-xs font-semibold tracking-[0.08em] text-[#171B18] uppercase transition-colors hover:text-[#16A36A]"
+                data-i18n="loc.freeTrial"
+              >
+                {t('loc.freeTrial', 'id')}
+              </a>
+            </div>
+            <p class="mt-2 hidden text-[11px] font-medium text-[#0E7A4D]" data-dir-note={loc.id} data-i18n="loc.mapNote">
+              {t('loc.mapNote', 'id')}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-dir-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-dir-btn');
+        document.querySelector(`[data-dir-note="${id}"]`)?.classList.toggle('hidden');
+      });
+    });
+  })();
+</script>
